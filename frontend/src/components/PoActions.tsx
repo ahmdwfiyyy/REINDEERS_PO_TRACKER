@@ -5,7 +5,7 @@ import { qty, today } from "../api/format";
 import type { Discrepancy, DiscrepancyType, PODetail, Shipment } from "../api/types";
 import { FilePicker } from "./Attachments";
 import { DISCREPANCY_TYPES } from "./StatusBadge";
-import { Banner, Field, Modal, Select, Spinner, button, inputCls, redBtn, textareaCls } from "./ui";
+import { Banner, Field, Modal, Select, Spinner, button, inputCls, primaryBtn, textareaCls } from "./ui";
 
 function Buttons({ busy, label, onClose }: { busy: boolean; label: string; onClose: () => void }) {
   return (
@@ -13,7 +13,7 @@ function Buttons({ busy, label, onClose }: { busy: boolean; label: string; onClo
       <button type="button" className={button("secondary", "lg")} onClick={onClose}>
         Cancel
       </button>
-      <button type="submit" disabled={busy} className={redBtn}>
+      <button type="submit" disabled={busy} className={primaryBtn}>
         {busy && <Spinner />}
         {label}
       </button>
@@ -51,7 +51,7 @@ export function AcknowledgeModal({ po, onClose, onDone }: { po: PODetail; onClos
       <form onSubmit={submit} className="space-y-5">
         <Banner notice={error ? { type: "error", text: error } : null} />
         <p className="text-sm text-slate-600">
-          Check each item and quantity. If something is different (e.g. you can only supply part of it), change it here: Carsem
+          Check each item and quantity. If something is different (e.g. you can only supply part of it), change it here: Reindeers
           Purchasing will be told and will update the PO if they agree.
         </p>
         <div className="space-y-3">
@@ -59,7 +59,7 @@ export function AcknowledgeModal({ po, onClose, onDone }: { po: PODetail; onClos
             const item = po.items[n];
             const differs = l.name.trim() !== item.item_name || Number(l.qty) !== item.quantity_ordered;
             return (
-              <div key={l.id} className={`grid gap-3 rounded-xl border p-3 sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] ${differs ? "border-amber-300 bg-amber-50/60" : "border-blue-100"}`}>
+              <div key={l.id} className={`grid gap-3 rounded-md border p-3 sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] ${differs ? "border-amber-300 bg-amber-50/60" : "border-line"}`}>
                 <Field label={`#${item.line_no} Item name`} hint={differs ? `Ordered: ${item.item_name}, ${qty(item.quantity_ordered)} ${item.unit}` : undefined}>
                   <input required maxLength={300} value={l.name} onChange={(e) => setLines((ls) => ls.map((x) => (x.id === l.id ? { ...x, name: e.target.value } : x)))} className={inputCls} />
                 </Field>
@@ -70,7 +70,7 @@ export function AcknowledgeModal({ po, onClose, onDone }: { po: PODetail; onClos
             );
           })}
         </div>
-        <Field label="Note to Carsem" hint="Optional">
+        <Field label="Note to Reindeers" hint="Optional">
           <textarea maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} className={textareaCls} />
         </Field>
         <Buttons busy={busy} label={changed ? `Acknowledge with ${changed} change${changed > 1 ? "s" : ""}` : "Acknowledge & start preparing"} onClose={onClose} />
@@ -131,7 +131,7 @@ export function DispatchModal({ po, onClose, onDone }: { po: PODetail; onClose: 
       <form onSubmit={submit} className="space-y-5">
         <Banner notice={error ? { type: "error", text: error } : null} />
 
-        <div className="inline-flex rounded-xl border border-blue-100 bg-brand-ice p-1" role="radiogroup" aria-label="Delivery type">
+        <div className="inline-flex rounded bg-canvas p-0.5" role="radiogroup" aria-label="Delivery type">
           {[
             [false, "Full delivery"],
             [true, "Partial delivery"],
@@ -142,16 +142,16 @@ export function DispatchModal({ po, onClose, onDone }: { po: PODetail; onClose: 
               role="radio"
               aria-checked={partial === value}
               onClick={() => (value ? setPartial(true) : setFull())}
-              className={`rounded-lg px-4 py-2 text-sm font-bold transition ${partial === value ? "bg-white text-brand-navy shadow-sm" : "text-slate-500 hover:text-brand-navy"}`}
+              className={`rounded px-4 py-2 text-sm font-bold transition-colors ${partial === value ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"}`}
             >
               {label as string}
             </button>
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-blue-100">
+        <div className="overflow-x-auto rounded-md border border-line">
           <table className="w-full min-w-[480px] text-left text-sm">
-            <thead className="bg-brand-ice text-[11px] uppercase tracking-wide text-slate-500">
+            <thead className="bg-canvas text-xs text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-semibold">Item</th>
                 <th className="px-3 py-2 text-right font-semibold">Left to ship</th>
@@ -160,7 +160,7 @@ export function DispatchModal({ po, onClose, onDone }: { po: PODetail; onClose: 
             </thead>
             <tbody>
               {shippable.map((i) => (
-                <tr key={i.id} className="border-t border-blue-50">
+                <tr key={i.id} className="border-t border-line-soft">
                   <td className="px-3 py-2">
                     <span className="text-slate-400">#{i.line_no}</span> {i.vendor_confirmed_name ?? i.item_name}
                   </td>
@@ -238,8 +238,8 @@ export function ResolveModal({ discrepancy, onClose, onDone }: { discrepancy: Di
     <Modal title="Resolve discrepancy" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <Banner notice={error ? { type: "error", text: error } : null} />
-        <div className="rounded-xl bg-red-50/70 px-4 py-3 text-sm text-slate-700">
-          <p className="font-bold text-brand-red">
+        <div className="rounded-md bg-red-50/70 px-4 py-3 text-sm text-slate-700">
+          <p className="font-bold text-red-700">
             {DISCREPANCY_TYPES[discrepancy.type].split(" (")[0]}
             {discrepancy.item_name && ` · ${discrepancy.item_name}`}
           </p>

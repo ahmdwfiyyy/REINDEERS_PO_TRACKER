@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import type { ReactNode, SelectHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
-import carsemLogo from "../assets/carsem-logo.png";
+import logo from "../assets/reindeers-logo.webp";
 
 // ---------------------------------------------------------------------------
-// Shared building blocks (ported from the Carsem Shipping Portal so both apps look the same).
+// Shared building blocks, styled like the Reindeers Shipping Portal so both apps look the same.
 // Change a colour or an icon here and it updates everywhere.
 // ---------------------------------------------------------------------------
 export type Notice = { type: "success" | "error"; text: string } | null;
@@ -13,42 +13,50 @@ export type IconProps = { className?: string };
 // ---------------------------------------------------------------------------
 // Shared styles
 // ---------------------------------------------------------------------------
-export const panel =
-  "relative overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_12px_35px_rgba(7,27,85,0.08)]";
+/** White sheet with a black top rule (the Reindeers panel). */
+export const panel = "relative overflow-hidden rounded-md border border-line border-t-2 border-t-ink bg-white";
+
 // Buttons and inputs are built from a tone + a size, so a page never has to override
 // a colour or height by appending classes (Tailwind does not guarantee which of two
-// conflicting classes wins, which once made a red button render white-on-white).
+// conflicting classes wins, which once made a button render white-on-white).
 const INPUT_SIZES = {
   md: "h-12 px-4 text-[15px]",
   lg: "h-14 px-4 text-lg font-bold tabular-nums", // touch-friendly, for the receiving dock
 } as const;
 export const input = (size: keyof typeof INPUT_SIZES = "md") =>
-  `w-full rounded-xl border border-blue-100 bg-brand-ice/40 outline-none transition hover:border-blue-200 focus:border-brand-blue focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${INPUT_SIZES[size]}`;
+  `w-full rounded-md border border-line bg-white outline-none transition-colors hover:border-slate-400 focus:border-cobalt focus:ring-2 focus:ring-mist disabled:cursor-not-allowed disabled:bg-canvas disabled:text-slate-500 ${INPUT_SIZES[size]}`;
 export const inputCls = input("md");
 export const textareaCls =
-  "min-h-24 w-full rounded-xl border border-blue-100 bg-brand-ice/40 px-4 py-3 text-[15px] outline-none transition hover:border-blue-200 focus:border-brand-blue focus:bg-white focus:ring-4 focus:ring-blue-100";
+  "min-h-24 w-full rounded-md border border-line bg-white px-4 py-3 text-[15px] outline-none transition-colors hover:border-slate-400 focus:border-cobalt focus:ring-2 focus:ring-mist";
 export const selectCls = `${inputCls} appearance-none pr-10`;
 
 const BUTTON_TONES = {
-  red: "bg-brand-red text-white shadow-[0_7px_18px_rgba(237,41,36,0.24)] hover:-translate-y-0.5 hover:bg-brand-red-dark hover:shadow-[0_10px_22px_rgba(237,41,36,0.3)] disabled:translate-y-0 disabled:opacity-60 disabled:shadow-none",
-  secondary: "border border-blue-100 bg-white text-brand-blue hover:border-brand-blue hover:bg-brand-ice disabled:opacity-50",
-  danger: "border border-red-200 bg-white text-brand-red hover:border-brand-red hover:bg-red-50 disabled:opacity-50",
+  // Cobalt is reserved for actions
+  primary: "bg-cobalt text-white hover:bg-cobalt-dark disabled:opacity-60",
+  secondary: "border-[1.5px] border-ink bg-white text-ink hover:bg-canvas disabled:opacity-50",
+  // Small, quiet button (filters, row actions, pager)
+  quiet: "border border-line bg-white text-ink hover:border-ink disabled:opacity-50",
+  danger: "border-[1.5px] border-red-700 bg-white text-red-700 hover:bg-red-50 disabled:opacity-50",
 } as const;
 const BUTTON_SIZES = {
-  sm: "h-9 gap-1.5 rounded-lg px-3 text-xs",
-  md: "h-11 gap-2 rounded-xl px-4 text-sm",
-  lg: "h-12 gap-2 rounded-xl px-6 text-sm",
-  xl: "h-14 gap-2 rounded-xl px-8 text-base", // touch-friendly
+  sm: "h-9 gap-1.5 rounded px-3 text-xs",
+  md: "h-11 gap-2 rounded-md px-4 text-sm",
+  lg: "h-12 gap-2 rounded-md px-6 text-sm",
+  xl: "h-14 gap-2 rounded-md px-8 text-base", // touch-friendly
 } as const;
 export const button = (tone: keyof typeof BUTTON_TONES, size: keyof typeof BUTTON_SIZES) =>
-  `inline-flex items-center justify-center font-bold transition disabled:cursor-not-allowed ${BUTTON_TONES[tone]} ${BUTTON_SIZES[size]}`;
+  `inline-flex items-center justify-center font-bold transition-colors disabled:cursor-not-allowed ${BUTTON_TONES[tone]} ${BUTTON_SIZES[size]}`;
 
-export const redBtn = button("red", "lg");
+export const primaryBtn = button("primary", "lg");
 export const secondaryBtn = button("secondary", "md");
-export const smallBtn = button("secondary", "sm");
-export const tableHead = "bg-brand-ice text-[11px] uppercase tracking-wide text-slate-500";
+export const smallBtn = button("quiet", "sm");
+export const tableHead = "bg-canvas text-xs text-slate-500";
 export const th = "px-4 py-3 font-semibold";
 export const td = "px-4 py-3";
+/** Segmented control (tabs inside a page) and its options. */
+export const segmented = "inline-flex rounded bg-canvas p-0.5";
+export const segment = (on: boolean) =>
+  `rounded px-4 py-2 text-sm font-bold transition-colors ${on ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"}`;
 
 // ---------------------------------------------------------------------------
 // Icons
@@ -88,8 +96,8 @@ export const PaperclipIcon = (p: IconProps) => (
   <Icon {...p} d="m20 11.5-8.5 8.5a5 5 0 0 1-7-7L13 4.5a3.5 3.5 0 0 1 5 5L9.5 18a2 2 0 0 1-3-3L14 7.5" />
 );
 export const BellIcon = (p: IconProps) => <Icon {...p} d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4h4" />;
-export const InboxIcon =(p: IconProps) => <Icon {...p} d="M4 13h4l2 3h4l2-3h4M4 13l2-8h12l2 8v6H4v-6Z" />;
-export const ClockIcon =(p: IconProps) => <Icon {...p} d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l3 2" />;
+export const InboxIcon = (p: IconProps) => <Icon {...p} d="M4 13h4l2 3h4l2-3h4M4 13l2-8h12l2 8v6H4v-6Z" />;
+export const ClockIcon = (p: IconProps) => <Icon {...p} d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l3 2" />;
 
 // ---------------------------------------------------------------------------
 // Small pieces
@@ -101,7 +109,7 @@ export function Spinner({ className = "border-white/40 border-t-white" }: { clas
 export function Loading() {
   return (
     <div className="flex justify-center py-16">
-      <Spinner className="h-6 w-6 border-brand-blue/30 border-t-brand-blue" />
+      <Spinner className="h-6 w-6 border-cobalt/30 border-t-cobalt" />
     </div>
   );
 }
@@ -112,7 +120,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
     <label className="block">
       <span className="mb-2 block text-sm font-semibold text-slate-700">{label}</span>
       {children}
-      {hint && <span className="mt-1.5 block text-xs text-slate-400">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-xs text-slate-500">{hint}</span>}
     </label>
   );
 }
@@ -129,16 +137,12 @@ export function Select({ className = "", ...props }: SelectHTMLAttributes<HTMLSe
   );
 }
 
-export function TopBar() {
-  return <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-red via-brand-bright to-brand-navy" />;
-}
-
 export function Banner({ notice }: { notice: Notice }) {
   if (!notice) return null;
   const style =
     notice.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800";
   return (
-    <div role="alert" className={`mb-5 rounded-xl border px-4 py-3 text-sm font-medium ${style}`}>
+    <div role="alert" className={`mb-5 rounded-md border px-4 py-3 text-sm font-medium ${style}`}>
       {notice.text}
     </div>
   );
@@ -148,17 +152,17 @@ export type Tone = "slate" | "red" | "blue" | "green" | "amber" | "violet" | "na
 
 export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?: Tone }) {
   const tones: Record<Tone, string> = {
-    slate: "bg-slate-100 text-slate-600",
-    red: "bg-brand-red text-white",
-    redSoft: "bg-red-50 text-red-700 ring-1 ring-red-200",
-    blue: "bg-blue-50 text-brand-blue",
+    slate: "bg-slate-100 text-slate-700",
+    red: "bg-red-700 text-white", // a problem that needs action (open discrepancy)
+    redSoft: "bg-red-50 text-red-800 ring-1 ring-inset ring-red-200", // late
+    blue: "bg-mist text-cobalt-dark",
     green: "bg-emerald-50 text-emerald-700",
-    amber: "bg-amber-50 text-amber-700",
+    amber: "bg-amber-50 text-amber-800",
     violet: "bg-violet-50 text-violet-700",
-    navy: "bg-brand-navy text-white",
+    navy: "bg-ink text-white",
   };
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${tones[tone]}`}>
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-xs font-bold ${tones[tone]}`}>
       {children}
     </span>
   );
@@ -166,7 +170,7 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
 
 export function EmptyState({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-blue-200 bg-brand-ice/50 px-6 py-12 text-center">
+    <div className="rounded-md border border-dashed border-line bg-canvas/60 px-6 py-12 text-center">
       <p className="font-bold text-slate-700">{title}</p>
       {text && <p className="mt-1 text-sm text-slate-500">{text}</p>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
@@ -177,12 +181,12 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
 export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
   if (pages <= 1) return null;
   return (
-    <div className="flex items-center justify-end gap-2 pt-4 text-sm text-slate-500">
+    <div className="flex items-center justify-end gap-2 text-sm text-slate-500">
       <button type="button" className={smallBtn} disabled={page <= 1} onClick={() => onPage(page - 1)}>
         Previous
       </button>
       <span className="px-2">
-        Page <strong className="text-slate-800">{page}</strong> of {pages}
+        Page <strong className="text-ink">{page}</strong> of {pages}
       </span>
       <button type="button" className={smallBtn} disabled={page >= pages} onClick={() => onPage(page + 1)}>
         Next
@@ -194,30 +198,22 @@ export function Pager({ page, pages, onPage }: { page: number; pages: number; on
 // ---------------------------------------------------------------------------
 // Layout
 // ---------------------------------------------------------------------------
-export function Logo({ size = "h-12 w-12", img = "h-9 w-9" }: { size?: string; img?: string }) {
-  return (
-    <div className={`grid ${size} shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-[0_6px_16px_rgba(0,0,0,0.2)] ring-2 ring-white/20`}>
-      <img src={carsemLogo} alt="Carsem" draggable={false} className={`${img} select-none object-contain`} />
-    </div>
-  );
-}
-
-/** Logo + app name, used in the app header. */
-export function Brand() {
+/** Logo + name, used in the app header and on the login page. */
+export function Brand({ size = "md" }: { size?: "md" | "lg" }) {
+  const big = size === "lg";
   return (
     <div className="flex items-center gap-3">
-      <Logo />
-      <div>
-        <p className="text-lg font-extrabold tracking-[-0.02em] sm:text-xl">CARSEM PO TRACKER</p>
-        <p className="hidden text-xs font-medium tracking-wide text-blue-100 sm:block">Purchase Order Delivery Tracking</p>
+      <img src={logo} alt="" draggable={false} className={`${big ? "h-12 w-12" : "h-10 w-10"} shrink-0 select-none object-contain`} />
+      <div className="leading-none">
+        <p className={`font-wide font-extrabold tracking-[-0.01em] text-ink ${big ? "text-2xl" : "text-lg sm:text-xl"}`}>Reindeers</p>
+        <p className="mt-1 text-xs font-medium text-slate-500">PO delivery tracker</p>
       </div>
     </div>
   );
 }
 
-/** White panel with the brand top bar and a title area. */
+/** White panel with a black top rule and a title area. */
 export function Card({
-  eyebrow,
   title,
   description,
   actions,
@@ -225,7 +221,6 @@ export function Card({
   className = "",
   bodyClassName = "p-5 sm:p-7",
 }: {
-  eyebrow?: string;
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -235,17 +230,10 @@ export function Card({
 }) {
   return (
     <section className={`${panel} ${className}`}>
-      <TopBar />
-      <div className="flex flex-col gap-3 border-b border-blue-50 bg-gradient-to-r from-white to-brand-ice px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-7">
+      <div className="flex flex-col gap-3 border-b border-line-soft px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-7">
         <div className="min-w-0">
-          {eyebrow && (
-            <div className="mb-1 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand-red">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-red" />
-              {eyebrow}
-            </div>
-          )}
-          <h2 className="text-xl font-extrabold tracking-[-0.02em] text-brand-navy">{title}</h2>
-          {description && <div className="mt-1 text-sm text-slate-500">{description}</div>}
+          <h2 className="font-wide text-xl font-bold tracking-[-0.01em] text-ink">{title}</h2>
+          {description && <div className="mt-1 max-w-[70ch] text-sm text-slate-600">{description}</div>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
       </div>
@@ -278,18 +266,18 @@ export function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-brand-navy/50 px-4 py-8 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/45 px-4 py-8"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative w-full ${wide ? "max-w-4xl" : "max-w-lg"} overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_rgba(7,27,85,0.35)]`}
+        className={`relative w-full ${wide ? "max-w-4xl" : "max-w-lg"} overflow-hidden rounded-md border-t-2 border-ink bg-white shadow-[0_24px_60px_rgba(0,0,0,0.3)]`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-blue-50 px-5 py-4 sm:px-6">
-          <h2 className="text-lg font-extrabold text-brand-navy">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-2 text-slate-500 hover:bg-brand-ice hover:text-brand-navy">
+        <div className="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4 sm:px-6">
+          <h2 className="font-wide text-lg font-bold text-ink">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded p-2 text-slate-500 hover:bg-canvas hover:text-ink">
             <CloseIcon className="h-5 w-5" />
           </button>
         </div>

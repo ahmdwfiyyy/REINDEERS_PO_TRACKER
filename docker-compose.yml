@@ -22,7 +22,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - SECRET_KEY=${SECRET_KEY:-change-me}
+      # No fallback: compose refuses to start until SECRET_KEY is set in .env
+      - SECRET_KEY=${SECRET_KEY:?Set SECRET_KEY in .env (copy .env.example and put a long random string in it)}
       - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-po_tracker}:${POSTGRES_PASSWORD:-po_tracker}@db:5432/${POSTGRES_DB:-po_tracker}
       - TEST_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-po_tracker}:${POSTGRES_PASSWORD:-po_tracker}@db:5432/po_tracker_test
       - SEED_PASSWORD=${SEED_PASSWORD:-Password123!}

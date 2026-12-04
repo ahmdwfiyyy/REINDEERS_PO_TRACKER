@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { errorText, sendJson } from "../api/client";
-import { Banner, Field, Modal, Spinner, inputCls, redBtn } from "./ui";
+import { Banner, Field, Modal, Spinner, inputCls, primaryBtn } from "./ui";
 import type { Notice } from "./ui";
 
 /** Change your own password (any signed-in user). */
@@ -51,11 +51,11 @@ export default function ChangePasswordModal({ onClose }: { onClose: () => void }
         )}
         <div className="flex justify-end pt-2">
           {done ? (
-            <button type="button" className={redBtn} onClick={onClose}>
+            <button type="button" className={primaryBtn} onClick={onClose}>
               Done
             </button>
           ) : (
-            <button type="submit" disabled={busy} className={redBtn}>
+            <button type="submit" disabled={busy} className={primaryBtn}>
               {busy && <Spinner />}
               Update password
             </button>

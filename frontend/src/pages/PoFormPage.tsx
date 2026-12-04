@@ -16,7 +16,7 @@ import {
   TrashIcon,
   button,
   inputCls,
-  redBtn,
+  primaryBtn,
   secondaryBtn,
   smallBtn,
   textareaCls,
@@ -127,7 +127,6 @@ export default function PoFormPage() {
 
   return (
     <Card
-      eyebrow="Purchasing"
       title={editing ? `Edit ${po?.po_number ?? "PO"}` : "New purchase order"}
       description={editing ? "Change the PO details or line items." : "The vendor will see this PO as soon as you save it."}
       actions={
@@ -140,12 +139,12 @@ export default function PoFormPage() {
       <form onSubmit={submit} className="space-y-7">
         <Banner notice={error ? { type: "error", text: error } : null} />
         {locked && !closed && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             The vendor has already acknowledged this PO, so only the <strong>required date</strong> and <strong>notes</strong> can be changed.
           </div>
         )}
         {vendors.length === 0 && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             There are no vendors yet. <Link to="/admin" className="font-bold underline">Add a vendor</Link> first.
           </div>
         )}
@@ -174,7 +173,7 @@ export default function PoFormPage() {
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-extrabold uppercase tracking-wide text-brand-navy">Line items</h3>
+            <h3 className="font-wide font-bold text-ink">Line items</h3>
             {!locked && (
               <button type="button" className={smallBtn} onClick={() => setLines((ls) => [...ls, blankLine()])}>
                 <PlusIcon className="h-4 w-4" />
@@ -184,7 +183,7 @@ export default function PoFormPage() {
           </div>
           <div className="space-y-3">
             {lines.map((line, index) => (
-              <div key={line.key} className="grid grid-cols-2 gap-3 rounded-xl border border-blue-100 bg-brand-ice/30 p-3 md:grid-cols-[2.5rem_minmax(0,3fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_2.5rem] md:items-end">
+              <div key={line.key} className="grid grid-cols-2 gap-3 rounded-md border border-line bg-canvas/30 p-3 md:grid-cols-[2.5rem_minmax(0,3fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_2.5rem] md:items-end">
                 <span className="col-span-2 text-xs font-extrabold text-slate-400 md:col-span-1 md:pb-3.5 md:text-center">#{index + 1}</span>
                 <Field label="Item name">
                   <input required maxLength={300} disabled={locked} value={line.item_name} onChange={(e) => updateLine(line.key, { item_name: e.target.value })} className={inputCls} />
@@ -204,7 +203,7 @@ export default function PoFormPage() {
                     aria-label={`Remove line ${index + 1}`}
                     disabled={lines.length === 1}
                     onClick={() => setLines((ls) => ls.filter((l) => l.key !== line.key))}
-                    className="grid h-12 w-full place-items-center rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-brand-red disabled:opacity-30 md:w-10"
+                    className="grid h-12 w-full place-items-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-cobalt disabled:opacity-30 md:w-10"
                   >
                     <TrashIcon className="h-5 w-5" />
                   </button>
@@ -223,11 +222,11 @@ export default function PoFormPage() {
           <textarea maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} className={textareaCls} />
         </Field>
 
-        <div className="flex justify-end gap-3 border-t border-blue-50 pt-5">
+        <div className="flex justify-end gap-3 border-t border-line-soft pt-5">
           <Link to={editing ? `/pos/${id}` : "/pos"} className={button("secondary", "lg")}>
             Cancel
           </Link>
-          <button type="submit" disabled={busy || closed} className={redBtn}>
+          <button type="submit" disabled={busy || closed} className={primaryBtn}>
             {busy && <Spinner />}
             {editing ? "Save changes" : "Create PO"}
           </button>

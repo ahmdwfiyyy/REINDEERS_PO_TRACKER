@@ -25,7 +25,7 @@ import {
   Spinner,
   TruckIcon,
   button,
-  redBtn,
+  primaryBtn,
   secondaryBtn,
   smallBtn,
   tableHead,
@@ -39,7 +39,7 @@ import { useUser } from "../context/AuthContext";
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">{label}</dt>
+      <dt className="text-xs font-semibold text-slate-500">{label}</dt>
       <dd className="mt-1 text-sm font-semibold text-slate-800">{children}</dd>
     </div>
   );
@@ -51,7 +51,7 @@ function Progress({ item }: { item: POItem }) {
   return (
     <div className="flex h-2 w-28 overflow-hidden rounded-full bg-slate-100" title={`${Math.round(accepted)}% accepted`}>
       <div className="bg-emerald-500" style={{ width: `${accepted}%` }} />
-      <div className="bg-brand-bright/60" style={{ width: `${transit}%` }} />
+      <div className="bg-cobalt" style={{ width: `${transit}%` }} />
     </div>
   );
 }
@@ -60,6 +60,8 @@ function CancelModal({ po, onClose, onDone }: { po: PODetail; onClose: () => voi
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Same rule as the backend: goods on the way must be received before the PO can be cancelled
+  const inTransit = po.shipments.filter((s) => s.status === "ON_THE_WAY").map((s) => s.shipment_no);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -76,17 +78,26 @@ function CancelModal({ po, onClose, onDone }: { po: PODetail; onClose: () => voi
     <Modal title={`Cancel ${po.po_number}?`} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <Banner notice={error ? { type: "error", text: error } : null} />
-        <p className="text-sm text-slate-600">
-          The vendor will see this PO as cancelled. This cannot be undone, but the PO and its history are kept.
-        </p>
-        <Field label="Reason" hint="Shown in the PO timeline">
-          <textarea maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} className={textareaCls} />
-        </Field>
+        {inTransit.length > 0 ? (
+          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <strong>{inTransit.join(", ")}</strong> {inTransit.length === 1 ? "is" : "are"} still on the way. Receiving must record
+            the goods first (declaring a discrepancy if they are not wanted); then the PO can be cancelled.
+          </div>
+        ) : (
+          <>
+            <p className="text-sm text-slate-600">
+              The vendor will see this PO as cancelled. This cannot be undone, but the PO and its history are kept.
+            </p>
+            <Field label="Reason" hint="Shown in the PO timeline">
+              <textarea maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} className={textareaCls} />
+            </Field>
+          </>
+        )}
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" className={button("secondary", "lg")} onClick={onClose}>
             Keep PO
           </button>
-          <button type="submit" disabled={busy} className={redBtn}>
+          <button type="submit" disabled={busy || inTransit.length > 0} className={primaryBtn}>
             {busy && <Spinner />}
             Cancel PO
           </button>
@@ -152,7 +163,7 @@ export default function PoDetailPage() {
   const shipmentActions = (s: Shipment) => (
     <>
       {isReceiving && s.status === "ON_THE_WAY" && (
-        <Link to={`/shipments/${s.id}/receive`} className={button("red", "sm")}>
+        <Link to={`/shipments/${s.id}/receive`} className={button("primary", "sm")}>
           <InboxIcon className="h-3.5 w-3.5" />
           Receive
         </Link>
@@ -173,17 +184,25 @@ export default function PoDetailPage() {
   return (
     <div className="space-y-7">
       <Card
-        eyebrow={po.vendor.name}
         title={
-          <span className="flex flex-wrap items-center gap-3">
-            {po.po_number}
+          // The PO number is the page's label: set big, in the wide stencil cut
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="text-3xl font-black tracking-[-0.03em] sm:text-4xl">{po.po_number}</span>
             <span className="flex flex-wrap gap-1.5">
               <POStatusBadge status={po.status} />
               <Flags overdue={po.overdue} discrepancy={po.has_open_discrepancy} />
             </span>
           </span>
         }
-        description={`Created ${fmtDateTime(po.created_at)}${po.created_by_name ? ` by ${po.created_by_name}` : ""}`}
+        description={
+          <>
+            <span className="block text-base font-bold text-ink">{po.vendor.name}</span>
+            <span className="mt-0.5 block">
+              Created {fmtDateTime(po.created_at)}
+              {po.created_by_name && ` by ${po.created_by_name}`}
+            </span>
+          </>
+        }
         actions={
           <>
             {backTo}
@@ -199,13 +218,13 @@ export default function PoDetailPage() {
               </>
             )}
             {canAcknowledge && (
-              <button type="button" className={button("red", "md")} onClick={() => setDialog("acknowledge")}>
+              <button type="button" className={button("primary", "md")} onClick={() => setDialog("acknowledge")}>
                 <CheckIcon />
                 Acknowledge PO
               </button>
             )}
             {isVendor && po.can_ship && (
-              <button type="button" className={button("red", "md")} onClick={() => setDialog("dispatch")}>
+              <button type="button" className={button("primary", "md")} onClick={() => setDialog("dispatch")}>
                 <TruckIcon className="h-4 w-4" />
                 Dispatch goods
               </button>
@@ -215,20 +234,20 @@ export default function PoDetailPage() {
       >
         <Banner notice={notice} />
         {canAcknowledge && (
-          <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            Please check the items and quantities below, then click <strong>Acknowledge PO</strong> to let Carsem know you are preparing it.
+          <div className="mb-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            Please check the items and quantities below, then click <strong>Acknowledge PO</strong> to let Reindeers know you are preparing it.
           </div>
         )}
         <dl className="grid grid-cols-2 gap-5 md:grid-cols-4">
           <Info label="Issue date">{fmtDate(po.issue_date)}</Info>
           <Info label="Required by">
-            <span className={po.overdue ? "text-brand-red" : ""}>{fmtDate(po.required_date)}</span>
+            <span className={po.overdue ? "text-red-700" : ""}>{fmtDate(po.required_date)}</span>
           </Info>
           <Info label="Vendor acknowledged">{po.acknowledged_at ? fmtDateTime(po.acknowledged_at) : "Not yet"}</Info>
           <Info label="ERP reference">{po.external_ref ?? "—"}</Info>
         </dl>
         {po.notes && (
-          <div className="mt-5 whitespace-pre-line rounded-xl border border-blue-100 bg-brand-ice/50 px-4 py-3 text-sm text-slate-700">{po.notes}</div>
+          <div className="mt-5 whitespace-pre-line rounded-md border border-line bg-canvas/50 px-4 py-3 text-sm text-slate-700">{po.notes}</div>
         )}
       </Card>
 
@@ -252,7 +271,7 @@ export default function PoDetailPage() {
                 const nameDiffers = item.vendor_confirmed_name !== null && item.vendor_confirmed_name !== item.item_name;
                 const qtyDiffers = item.vendor_confirmed_qty !== null && item.vendor_confirmed_qty !== item.quantity_ordered;
                 return (
-                  <tr key={item.id} className="border-t border-blue-50">
+                  <tr key={item.id} className="border-t border-line-soft">
                     <td className={`${td} text-slate-400`}>{item.line_no}</td>
                     <td className={td}>
                       <p className="font-semibold text-slate-800">{item.item_name}</p>
@@ -277,7 +296,7 @@ export default function PoDetailPage() {
                     )}
                     <td className={`${td} text-right tabular-nums`}>{qty(item.quantity_shipped)}</td>
                     <td className={`${td} text-right tabular-nums`}>{qty(item.quantity_accepted)}</td>
-                    <td className={`${td} text-right font-bold tabular-nums ${item.quantity_outstanding > 0 ? "text-brand-navy" : "text-emerald-600"}`}>
+                    <td className={`${td} text-right font-bold tabular-nums ${item.quantity_outstanding > 0 ? "text-ink" : "text-emerald-600"}`}>
                       {qty(item.quantity_outstanding)}
                     </td>
                     <td className={td}>
@@ -310,10 +329,10 @@ export default function PoDetailPage() {
         </Card>
 
         <Card title="Timeline" description="Every status change, newest last.">
-          <ol className="relative space-y-5 border-l-2 border-blue-100 pl-5">
+          <ol className="relative space-y-5 border-l-2 border-line pl-5">
             {po.history.map((h) => (
               <li key={h.id} className="relative">
-                <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-brand-blue ring-2 ring-blue-100" />
+                <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-ink ring-2 ring-line" />
                 <p className="text-sm font-bold text-slate-800">
                   {h.entity_type === "shipment" ? "Shipment " : ""}
                   {h.old_status ? `${statusLabel(h.old_status)} → ${statusLabel(h.new_status)}` : statusLabel(h.new_status)}
@@ -331,13 +350,13 @@ export default function PoDetailPage() {
 
       {dialog === "cancel" && <CancelModal po={po} onClose={() => setDialog(null)} onDone={() => done("PO cancelled.")} />}
       {dialog === "acknowledge" && (
-        <AcknowledgeModal po={po} onClose={() => setDialog(null)} onDone={() => done("PO acknowledged. Carsem Purchasing has been notified.")} />
+        <AcknowledgeModal po={po} onClose={() => setDialog(null)} onDone={() => done("PO acknowledged. Reindeers Purchasing has been notified.")} />
       )}
       {dialog === "dispatch" && (
         <DispatchModal
           po={po}
           onClose={() => setDialog(null)}
-          onDone={(_, errors) => done("Shipment dispatched. Carsem has been notified.", errors)}
+          onDone={(_, errors) => done("Shipment dispatched. Reindeers has been notified.", errors)}
         />
       )}
       {dialog && typeof dialog === "object" && "resolve" in dialog && (

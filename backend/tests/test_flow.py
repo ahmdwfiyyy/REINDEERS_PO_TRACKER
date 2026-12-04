@@ -242,3 +242,44 @@ def test_find_mismatches():
     assert kinds(received=D(12), accepted=D(12)) == [DiscrepancyType.EXCESS]
     assert kinds(accepted=D(7)) == [DiscrepancyType.DAMAGED]
     assert kinds(received=D(8), accepted=D(6)) == [DiscrepancyType.SHORT, DiscrepancyType.DAMAGED]
+
+
+# --------------------------------------------------------------------------- cancelling with goods on the way
+def test_po_cannot_be_cancelled_while_a_shipment_is_on_the_way(client, world):
+    po = acknowledge(client, world, new_po(client, world)).json()
+    shipment = ship(client, world, po, {1: 10}).json()["shipments"][0]
+
+    res = client.post(f"/api/pos/{po['id']}/cancel", json={"reason": "No longer needed"}, headers=world.purchasing)
+    assert res.status_code == 409
+    assert "PO-1-S1 is still on the way" in res.json()["detail"]
+    assert client.get(f"/api/pos/{po['id']}", headers=world.purchasing).json()["status"] == "ON_THE_WAY"
+
+    # Once Receiving has recorded the goods, cancelling the rest of the PO is allowed
+    assert receive(client, world, shipment).status_code == 200
+    res = client.post(f"/api/pos/{po['id']}/cancel", json={}, headers=world.purchasing)
+    assert res.status_code == 200, res.text
+    assert res.json()["status"] == "CANCELLED"
+
+
+# --------------------------------------------------------------------------- incoming / received lists
+def test_shipment_list_states_are_paged_on_the_server(client, world):
+    po = acknowledge(client, world, new_po(client, world)).json()
+    shipments = []
+    for _ in range(3):
+        po = ship(client, world, po, {1: 10}).json()
+        shipments.append(po["shipments"][-1])
+    # Receive S2 then S1, so S1 is the most recently received
+    assert receive(client, world, shipments[1]).status_code == 200
+    assert receive(client, world, shipments[0]).status_code == 200
+
+    def numbers(**params):
+        page = client.get("/api/shipments", params=params, headers=world.receiving).json()
+        return [s["shipment_no"] for s in page["items"]], page["total"], page["pages"]
+
+    assert numbers(state="incoming") == (["PO-1-S3"], 1, 1)
+    assert numbers(state="received") == (["PO-1-S1", "PO-1-S2"], 2, 1)  # newest receipt first
+    assert numbers(state="received", page_size=1) == (["PO-1-S1"], 2, 2)
+    assert numbers(state="received", page_size=1, page=2) == (["PO-1-S2"], 2, 2)
+    # Vendor B sees none of vendor A's shipments in either list
+    page = client.get("/api/shipments", params={"state": "received"}, headers=world.vendor_b).json()
+    assert page["total"] == 0

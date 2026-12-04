@@ -1,4 +1,4 @@
-"""Carsem PO Tracker - FastAPI backend.
+"""Reindeers PO Tracker - FastAPI backend.
 
 Run locally:  uvicorn app.main:app --reload --port 8000
 API docs:     http://localhost:8000/docs

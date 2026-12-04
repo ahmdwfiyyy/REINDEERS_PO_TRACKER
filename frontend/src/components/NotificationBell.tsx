@@ -63,22 +63,22 @@ export default function NotificationBell() {
           setOpen((v) => !v);
           if (!open) load();
         }}
-        className="relative grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20"
+        className={`relative grid h-10 w-10 place-items-center rounded-md text-ink transition-colors hover:bg-canvas ${open ? "bg-canvas" : ""}`}
       >
         <BellIcon className="h-5 w-5" />
         {data.unread > 0 && (
-          <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand-red px-1 text-[10px] font-extrabold text-white ring-2 ring-brand-navy">
+          <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-cobalt px-1 text-[10px] font-bold tabular-nums text-white ring-2 ring-white">
             {data.unread > 99 ? "99+" : data.unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-40 w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-blue-100 bg-white text-slate-900 shadow-[0_24px_60px_rgba(7,27,85,0.25)]">
-          <div className="flex items-center justify-between border-b border-blue-50 px-4 py-3">
-            <p className="font-extrabold text-brand-navy">Notifications</p>
+        <div className="absolute right-0 top-12 z-40 w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-md border border-line border-t-2 border-t-ink bg-white text-ink shadow-[0_18px_40px_rgba(0,0,0,0.18)]">
+          <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
+            <p className="font-wide font-bold text-ink">Notifications</p>
             {data.unread > 0 && (
-              <button type="button" onClick={readAll} className="text-xs font-bold text-brand-blue hover:text-brand-red">
+              <button type="button" onClick={readAll} className="text-xs font-bold text-cobalt hover:text-cobalt-dark">
                 Mark all as read
               </button>
             )}
@@ -92,9 +92,9 @@ export default function NotificationBell() {
                   <button
                     type="button"
                     onClick={() => openItem(n)}
-                    className={`flex w-full gap-3 border-b border-blue-50 px-4 py-3 text-left transition hover:bg-brand-ice ${n.is_read ? "" : "bg-blue-50/50"}`}
+                    className={`flex w-full gap-3 border-b border-line-soft px-4 py-3 text-left transition hover:bg-canvas ${n.is_read ? "" : "bg-mist/40"}`}
                   >
-                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.is_read ? "bg-transparent" : "bg-brand-red"}`} aria-hidden="true" />
+                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.is_read ? "bg-transparent" : "bg-cobalt"}`} aria-hidden="true" />
                     <span className="min-w-0">
                       <span className={`block text-sm ${n.is_read ? "text-slate-600" : "font-semibold text-slate-900"}`}>{n.message}</span>
                       <span className="mt-0.5 block text-xs text-slate-400">

@@ -20,7 +20,7 @@ import {
   Spinner,
   button,
   input,
-  redBtn,
+  primaryBtn,
   secondaryBtn,
   textareaCls,
 } from "../components/ui";
@@ -112,7 +112,7 @@ export default function ReceivePage() {
   if (shipment.status !== "ON_THE_WAY") {
     return (
       <Card title={`Receive ${shipment.shipment_no}`} actions={back}>
-        <EmptyState title="This shipment has already been received" text="Open the PO to see what was recorded." action={<Link to={`/pos/${shipment.po_id}`} className={redBtn}>Open {shipment.po_number}</Link>} />
+        <EmptyState title="This shipment has already been received" text="Open the PO to see what was recorded." action={<Link to={`/pos/${shipment.po_id}`} className={primaryBtn}>Open {shipment.po_number}</Link>} />
       </Card>
     );
   }
@@ -157,9 +157,18 @@ export default function ReceivePage() {
 
   return (
     <Card
-      eyebrow={`${shipment.po_number} · ${shipment.vendor.name}`}
       title={`Receive ${shipment.shipment_no}`}
-      description={`${shipment.courier ?? "Courier not given"}${shipment.tracking_number ? ` · ${shipment.tracking_number}` : ""} · expected ${fmtDate(shipment.expected_delivery_date)}`}
+      description={
+        <>
+          <span className="block font-bold text-ink">
+            {shipment.po_number}, {shipment.vendor.name}
+          </span>
+          <span className="mt-0.5 block">
+            {shipment.courier ?? "Courier not given"}
+            {shipment.tracking_number && `, tracking ${shipment.tracking_number}`}, expected {fmtDate(shipment.expected_delivery_date)}
+          </span>
+        </>
+      }
       actions={back}
     >
       <form onSubmit={submit} className="space-y-7">
@@ -179,9 +188,9 @@ export default function ReceivePage() {
             return (
               <fieldset
                 key={item.po_item_id}
-                className={`rounded-2xl border-2 p-4 transition ${problems.length ? "border-red-300 bg-red-50/40" : "border-emerald-200 bg-emerald-50/30"}`}
+                className={`rounded-md border-2 p-4 transition ${problems.length ? "border-red-300 bg-red-50/40" : "border-emerald-200 bg-emerald-50/30"}`}
               >
-                <legend className="flex flex-wrap items-center gap-2 px-1 text-sm font-extrabold text-brand-navy">
+                <legend className="flex flex-wrap items-center gap-2 px-1 text-sm font-extrabold text-ink">
                   Line {item.line_no}
                   {problems.length ? <Badge tone="red">Check</Badge> : <Badge tone="green">Matches</Badge>}
                 </legend>
@@ -220,7 +229,7 @@ export default function ReceivePage() {
                   </Field>
                 </div>
                 {problems.length > 0 && (
-                  <ul className="mt-3 space-y-1 text-sm font-semibold text-brand-red">
+                  <ul className="mt-3 space-y-1 text-sm font-semibold text-red-700">
                     {problems.map((p) => (
                       <li key={p.type} className="flex items-center gap-1.5">
                         <AlertIcon className="h-4 w-4" />
@@ -244,8 +253,8 @@ export default function ReceivePage() {
         </div>
 
         {detected.length === 0 && (
-          <label className="flex items-start gap-3 rounded-xl border border-blue-100 px-4 py-3">
-            <input type="checkbox" checked={otherProblem} onChange={(e) => setOtherProblem(e.target.checked)} className="mt-1 h-5 w-5 accent-[#ed2924]" />
+          <label className="flex items-start gap-3 rounded-md border border-line px-4 py-3">
+            <input type="checkbox" checked={otherProblem} onChange={(e) => setOtherProblem(e.target.checked)} className="mt-1 h-5 w-5 accent-[#0a3dff]" />
             <span>
               <span className="block text-sm font-bold text-slate-800">Something else is wrong</span>
               <span className="block text-xs text-slate-500">Quantities match, but there is another problem to report.</span>
@@ -254,8 +263,8 @@ export default function ReceivePage() {
         )}
 
         {declaring && (
-          <section className="space-y-4 rounded-2xl border-2 border-red-200 bg-red-50/50 p-5">
-            <h3 className="flex items-center gap-2 text-base font-extrabold text-brand-red">
+          <section className="space-y-4 rounded-md border-2 border-red-200 bg-red-50/50 p-5">
+            <h3 className="flex items-center gap-2 text-base font-extrabold text-red-700">
               <AlertIcon />
               Declare discrepancy
             </h3>
@@ -296,11 +305,11 @@ export default function ReceivePage() {
           </section>
         )}
 
-        <div className="flex flex-col-reverse gap-3 border-t border-blue-50 pt-5 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 border-t border-line-soft pt-5 sm:flex-row sm:justify-end">
           <Link to="/incoming" className={button("secondary", "xl")}>
             Cancel
           </Link>
-          <button type="submit" disabled={busy} className={button("red", "xl")}>
+          <button type="submit" disabled={busy} className={button("primary", "xl")}>
             {busy ? <Spinner /> : declaring ? <AlertIcon /> : <CheckIcon className="h-5 w-5" />}
             {declaring ? "Save & declare discrepancy" : "Confirm delivered"}
           </button>

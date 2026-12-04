@@ -4,14 +4,18 @@ import os
 os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://po_tracker:po_tracker@localhost:5432/po_tracker_test"
 )
+# Inside Docker the real key is already set; for quick local runs, any strong-enough value will do
+os.environ.setdefault("SECRET_KEY", "test-only-secret-key-not-for-real-use-0123456789")
 
 from dataclasses import dataclass  # noqa: E402
+from datetime import timedelta  # noqa: E402
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
 import app.models  # noqa: E402,F401
+from app.core.config import today  # noqa: E402
 from app.core.security import clear_failures  # noqa: E402
 from app.db import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
@@ -93,11 +97,12 @@ def world(db, client) -> World:
 
 
 def po_payload(vendor_id: int, number: str = "PO-1", **extra) -> dict:
+    # Relative to today: fixed dates silently turn the default PO "overdue" once they pass
     return {
         "po_number": number,
         "vendor_id": vendor_id,
-        "issue_date": "2026-11-01",
-        "required_date": "2026-12-01",
+        "issue_date": str(today() - timedelta(days=30)),
+        "required_date": str(today() + timedelta(days=30)),
         "items": [
             {"item_name": "Gloves", "item_code": "GLV", "quantity_ordered": 100, "unit": "pair"},
             {"item_name": "Wipes", "quantity_ordered": 2.5, "unit": "kg"},

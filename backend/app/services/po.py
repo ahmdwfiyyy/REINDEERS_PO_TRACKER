@@ -164,6 +164,15 @@ def cancel_po(db: Session, po: PurchaseOrder, user: User, reason: str | None) ->
         raise ServiceError("This PO is already cancelled", 409)
     if po.status == POStatus.DELIVERED:
         raise ServiceError("A delivered PO cannot be cancelled", 409)
+    # Goods already on the way must be received first; otherwise the shipment could never be
+    # received or closed, and would stay "on the way" (and overdue) forever.
+    in_transit = [s.shipment_no for s in po.shipments if s.status == ShipmentStatus.ON_THE_WAY]
+    if in_transit:
+        raise ServiceError(
+            f"{', '.join(in_transit)} {'is' if len(in_transit) == 1 else 'are'} still on the way. "
+            "Receive the goods (declaring a discrepancy if needed) before cancelling this PO.",
+            409,
+        )
     record_status(db, entity_type="po", entity_id=po.id, old=po.status, new=POStatus.CANCELLED, user=user, note=reason)
     po.status = POStatus.CANCELLED
     db.flush()

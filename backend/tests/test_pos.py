@@ -5,6 +5,8 @@ from app.db import utcnow
 from app.models import PurchaseOrder
 from tests.conftest import po_payload
 
+NEW_DATE = str(today() + timedelta(days=45))
+
 
 def test_create_po(client, world):
     res = client.post("/api/pos", json=po_payload(world.vendor_a_id), headers=world.purchasing)
@@ -27,7 +29,7 @@ def test_duplicate_po_number_is_rejected(client, world):
 
 
 def test_validation(client, world):
-    bad_dates = po_payload(world.vendor_a_id, required_date="2026-10-01")
+    bad_dates = po_payload(world.vendor_a_id, required_date=str(today() - timedelta(days=60)))  # before the issue date
     assert client.post("/api/pos", json=bad_dates, headers=world.purchasing).status_code == 400
     no_items = po_payload(world.vendor_a_id, items=[])
     assert client.post("/api/pos", json=no_items, headers=world.purchasing).status_code == 422
@@ -64,11 +66,11 @@ def test_acknowledged_po_only_allows_notes_and_dates(client, world, db):
     res = client.put(f"/api/pos/{po['id']}", json={"vendor_id": world.vendor_b_id}, headers=world.purchasing)
     assert res.status_code == 409
     res = client.put(
-        f"/api/pos/{po['id']}", json={"notes": "chase vendor", "required_date": "2026-12-20"}, headers=world.purchasing
+        f"/api/pos/{po['id']}", json={"notes": "chase vendor", "required_date": NEW_DATE}, headers=world.purchasing
     )
     assert res.status_code == 200
     assert res.json()["locked"] is True
-    assert res.json()["required_date"] == "2026-12-20"
+    assert res.json()["required_date"] == NEW_DATE
 
 
 def test_cancel(client, world):

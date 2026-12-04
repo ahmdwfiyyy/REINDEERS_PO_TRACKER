@@ -1,66 +1,57 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap");
 @import "tailwindcss";
 
-/* Carsem brand colours (same as the Shipping Portal) */
+/* Reindeers palette (same as the Reindeers Shipping Portal): black ink and white paper,
+   with cobalt (ballpoint-pen blue) for actions. Red is not a brand colour here: it only
+   ever means a problem (overdue, discrepancy, error). */
 @theme {
-  --color-brand-navy: #071b55;
-  --color-brand-blue: #0b3c91;
-  --color-brand-bright: #1559d6;
-  --color-brand-red: #ed2924;
-  --color-brand-red-dark: #c91e1a;
-  --color-brand-ice: #f3f7ff;
+  --color-ink: #000000;
+  --color-cobalt: #0a3dff;
+  --color-cobalt-dark: #0029c7;
+  --color-mist: #e4eaff;
+  --color-canvas: #f1f4fa;
+  --color-line: #d5dbe6;
+  --color-line-soft: #e7ebf2;
 }
 
-:root {
-  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+/* Base rules live in the base layer so Tailwind utilities can override them. (Unlayered CSS beats
+   every layered utility: an unlayered `button { font: inherit }` once made every button ignore
+   its text-xs / text-sm size.) */
+@layer base {
+  :root {
+    font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    color: #000;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: var(--color-canvas);
+  }
+
+  button,
+  select,
+  input,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background: #f3f7ff;
-}
-
-button,
-select,
-input,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-.brand-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-.brand-ribbon {
-  background: linear-gradient(
-    135deg,
-    transparent 0 38%,
-    rgba(237, 41, 36, 0.96) 38% 48%,
-    transparent 48% 54%,
-    rgba(255, 255, 255, 0.14) 54% 63%,
-    transparent 63%
-  );
-}
-
-.panel-glow {
-  background:
-    radial-gradient(circle at 85% 20%, rgba(21, 89, 214, 0.12), transparent 28%),
-    radial-gradient(circle at 8% 90%, rgba(237, 41, 36, 0.08), transparent 24%);
+/* Wide letterforms for headings, PO numbers and the wordmark, like the stencilling on a shipping label */
+.font-wide {
+  font-stretch: 118%;
+  font-variation-settings: "wdth" 118;
 }
 
 button:focus-visible,
@@ -69,7 +60,7 @@ input:focus-visible,
 textarea:focus-visible,
 a:focus-visible,
 label:has(input:focus-visible) {
-  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline: 2px solid var(--color-cobalt);
   outline-offset: 2px;
 }
 

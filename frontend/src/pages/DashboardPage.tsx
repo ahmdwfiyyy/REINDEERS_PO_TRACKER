@@ -16,13 +16,13 @@ function Tile({ to, label, value, icon, attention = false }: { to: string; label
   return (
     <Link
       to={to}
-      className={`${panel} group flex items-center justify-between gap-3 p-5 transition hover:-translate-y-0.5 hover:border-brand-blue`}
+      className={`${panel} group flex items-center justify-between gap-3 p-5 transition-colors hover:border-ink`}
     >
       <div>
-        <p className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">{label}</p>
-        <p className="mt-1 text-3xl font-extrabold tabular-nums tracking-tight text-brand-navy">{value}</p>
+        <p className="text-xs font-semibold text-slate-500">{label}</p>
+        <p className="mt-1 text-3xl font-extrabold tabular-nums tracking-tight text-ink">{value}</p>
       </div>
-      <span className={`grid h-11 w-11 place-items-center rounded-xl ${alert ? "bg-red-50 text-brand-red" : "bg-brand-ice text-brand-blue"}`}>{icon}</span>
+      <span className={`grid h-11 w-11 place-items-center rounded-md ${alert ? "bg-red-50 text-red-700" : "bg-canvas text-cobalt"}`}>{icon}</span>
     </Link>
   );
 }
@@ -61,10 +61,10 @@ export default function DashboardPage() {
             <Link
               key={value}
               to={`/pos?status=${value}`}
-              className="flex flex-col items-start gap-2 rounded-xl border border-blue-100 p-4 transition hover:border-brand-blue hover:bg-brand-ice/60"
+              className="flex flex-col items-start gap-2 rounded-md border border-line p-4 transition hover:border-ink hover:bg-canvas/60"
             >
               <POStatusBadge status={value as POStatus} />
-              <span className="text-2xl font-extrabold tabular-nums text-brand-navy">{data.status_counts[value as POStatus] ?? 0}</span>
+              <span className="text-2xl font-extrabold tabular-nums text-ink">{data.status_counts[value as POStatus] ?? 0}</span>
             </Link>
           ))}
         </div>
@@ -85,11 +85,11 @@ export default function DashboardPage() {
           {lateCount === 0 ? (
             <EmptyState title="Nothing overdue" />
           ) : (
-            <ul className="divide-y divide-blue-50">
+            <ul className="divide-y divide-line-soft">
               {data.overdue.map((o) => (
                 <li key={`po-${o.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div className="min-w-0">
-                    <Link to={`/pos/${o.id}`} className="font-bold text-brand-navy hover:text-brand-red">
+                    <Link to={`/pos/${o.id}`} className="font-bold text-ink hover:text-cobalt">
                       {o.po_number}
                     </Link>
                     <p className="text-sm text-slate-500">
@@ -105,7 +105,7 @@ export default function DashboardPage() {
               {data.overdue_shipments.map((s) => (
                 <li key={`s-${s.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div className="min-w-0">
-                    <Link to={`/pos/${s.po_id}`} className="font-bold text-brand-navy hover:text-brand-red">
+                    <Link to={`/pos/${s.po_id}`} className="font-bold text-ink hover:text-cobalt">
                       {s.shipment_no}
                     </Link>
                     <p className="text-sm text-slate-500">
@@ -113,7 +113,7 @@ export default function DashboardPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-slate-500">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500">
                       <TruckIcon className="h-3.5 w-3.5" />
                       Not received
                     </span>
@@ -150,11 +150,11 @@ export default function DashboardPage() {
         {data.activity.length === 0 ? (
           <EmptyState title="No activity yet" />
         ) : (
-          <ol className="divide-y divide-blue-50">
+          <ol className="divide-y divide-line-soft">
             {data.activity.map((a) => (
               <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
                 <p className="text-sm text-slate-700">
-                  <Link to={`/pos/${a.po_id}`} className="font-bold text-brand-navy hover:text-brand-red">
+                  <Link to={`/pos/${a.po_id}`} className="font-bold text-ink hover:text-cobalt">
                     {a.po_number}
                   </Link>
                   {a.subject !== "PO" && <span className="text-slate-500"> · {a.subject}</span>}

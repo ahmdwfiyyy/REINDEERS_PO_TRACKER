@@ -25,12 +25,11 @@ export default function DiscrepanciesPage() {
 
   return (
     <Card
-      eyebrow="Purchasing"
       title="Discrepancies"
       description="Short, extra, wrong or damaged goods reported by Receiving. Resolve each one once it is settled with the vendor."
     >
       <Banner notice={notice} />
-      <div className="mb-5 inline-flex rounded-xl border border-blue-100 bg-brand-ice p-1" role="tablist">
+      <div className="mb-5 inline-flex rounded bg-canvas p-0.5" role="tablist">
         {(
           [
             ["OPEN", "Open"],
@@ -44,7 +43,7 @@ export default function DiscrepanciesPage() {
             role="tab"
             aria-selected={tab === value}
             onClick={() => setTab(value)}
-            className={`rounded-lg px-4 py-2 text-sm font-bold transition ${tab === value ? "bg-white text-brand-navy shadow-sm" : "text-slate-500 hover:text-brand-navy"}`}
+            className={`rounded px-4 py-2 text-sm font-bold transition-colors ${tab === value ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"}`}
           >
             {label}
           </button>

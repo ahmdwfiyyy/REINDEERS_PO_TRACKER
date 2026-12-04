@@ -44,3 +44,15 @@ def test_change_password(client, world):
     )
     assert res.status_code == 204
     assert login(client, "r@test.com", "NewPassword9")
+
+
+def test_weak_or_example_secret_key_is_rejected():
+    import pytest
+    from pydantic import ValidationError
+
+    from app.core.config import Settings
+
+    for weak in ("change-me", "put-a-long-random-string-here", "too-short"):
+        with pytest.raises(ValidationError, match="SECRET_KEY"):
+            Settings(secret_key=weak)
+    assert Settings(secret_key="x" * 32).secret_key == "x" * 32

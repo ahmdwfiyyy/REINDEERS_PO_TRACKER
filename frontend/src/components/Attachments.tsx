@@ -18,7 +18,7 @@ export function FileList({ files }: { files: Attachment[] }) {
               type="button"
               onClick={() => download(`/api/attachments/${f.id}`, f.filename).catch((err) => setError(errorText(err)))}
               title={`${f.filename} · ${sizeText(f.size)}${f.uploaded_by_name ? ` · ${f.uploaded_by_name}` : ""}`}
-              className="inline-flex max-w-[240px] items-center gap-1.5 rounded-lg border border-blue-100 bg-white px-3 py-1.5 text-xs font-semibold text-brand-blue transition hover:border-brand-blue hover:bg-brand-ice"
+              className="inline-flex max-w-[240px] items-center gap-1.5 rounded border border-line bg-white px-3 py-1.5 text-xs font-semibold text-cobalt transition hover:border-ink hover:bg-canvas"
             >
               <PaperclipIcon className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{f.filename}</span>
@@ -26,7 +26,7 @@ export function FileList({ files }: { files: Attachment[] }) {
           </li>
         ))}
       </ul>
-      {error && <p className="mt-1 text-xs text-brand-red">{error}</p>}
+      {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
     </div>
   );
 }
@@ -60,7 +60,7 @@ export function FilePicker({ files, onChange, label = "Add files" }: { files: Fi
               <button
                 type="button"
                 aria-label={`Remove ${f.name}`}
-                className="rounded p-0.5 text-slate-400 hover:text-brand-red"
+                className="rounded p-0.5 text-slate-400 hover:text-cobalt"
                 onClick={() => onChange(files.filter((_, j) => j !== i))}
               >
                 <CloseIcon className="h-3.5 w-3.5" />
@@ -69,7 +69,7 @@ export function FilePicker({ files, onChange, label = "Add files" }: { files: Fi
           ))}
         </ul>
       )}
-      <p className="text-[11px] text-slate-400">PDF, JPG or PNG, up to 10 MB each</p>
+      <p className="text-xs text-slate-500">PDF, JPG or PNG, up to 10 MB each</p>
     </div>
   );
 }
@@ -114,10 +114,10 @@ export function UploadButton({
         }}
       />
       <button type="button" className={smallBtn} disabled={busy} onClick={() => input.current?.click()}>
-        {busy ? <Spinner className="border-brand-blue/30 border-t-brand-blue" /> : <PaperclipIcon className="h-3.5 w-3.5" />}
+        {busy ? <Spinner className="border-cobalt/30 border-t-cobalt" /> : <PaperclipIcon className="h-3.5 w-3.5" />}
         {label}
       </button>
-      {error && <span className="text-xs text-brand-red">{error}</span>}
+      {error && <span className="text-xs text-red-700">{error}</span>}
     </span>
   );
 }

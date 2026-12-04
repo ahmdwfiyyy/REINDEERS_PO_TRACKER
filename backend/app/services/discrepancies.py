@@ -74,7 +74,7 @@ def resolve_discrepancy(db: Session, discrepancy: Discrepancy, user: User, note:
 
     notify_vendor(
         db, po.vendor_id, type="discrepancy_resolved",
-        message=f"{po.po_number}: discrepancy on {shipment.shipment_no} resolved by Carsem. {note}",
+        message=f"{po.po_number}: discrepancy on {shipment.shipment_no} resolved by Reindeers. {note}",
         link=f"/pos/{po.id}",
     )
     db.flush()

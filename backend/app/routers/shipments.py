@@ -1,11 +1,11 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, nulls_last, select
 
 from app.core.config import today
 from app.core.deps import DB, CurrentUser, ReceivingUser, require_roles
-from app.models import PurchaseOrder, Role, Shipment, ShipmentStatus, User
+from app.models import PurchaseOrder, Receipt, Role, Shipment, ShipmentStatus, User
 from app.schemas.common import Page
 from app.schemas.shipments import DiscrepancyIn, ReceiveRequest, ShipmentDetail
 from app.services.access import get_visible_shipment, po_visibility
@@ -28,17 +28,30 @@ def list_shipments(
     db: DB,
     user: CurrentUser,
     status: ShipmentStatus | None = None,
+    state: Literal["incoming", "received"] | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 50,
 ):
-    """Scoped like POs. Receiving uses ?status=ON_THE_WAY; soonest expected delivery first."""
+    """Scoped like POs.
+
+    - state=incoming: still on the way, soonest expected delivery first (Receiving's start page)
+    - state=received: already received, most recently received first
+    - otherwise: optional exact ?status=, soonest expected delivery first
+    """
     query = select(Shipment).join(PurchaseOrder, PurchaseOrder.id == Shipment.po_id).where(po_visibility(user))
     if status:
         query = query.where(Shipment.status == status)
+    order = (nulls_last(Shipment.expected_delivery_date.asc()), Shipment.id)
+    if state == "incoming":
+        query = query.where(Shipment.status == ShipmentStatus.ON_THE_WAY)
+    elif state == "received":
+        query = query.where(Shipment.status != ShipmentStatus.ON_THE_WAY)
+        received_at = select(func.max(Receipt.received_at)).where(Receipt.shipment_id == Shipment.id).scalar_subquery()
+        order = (nulls_last(received_at.desc()), Shipment.id.desc())
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     rows = db.scalars(
         query.options(*SHIPMENT_LOAD)
-        .order_by(nulls_last(Shipment.expected_delivery_date.asc()), Shipment.id)
+        .order_by(*order)
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()

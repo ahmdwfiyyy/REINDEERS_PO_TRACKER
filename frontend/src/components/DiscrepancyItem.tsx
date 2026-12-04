@@ -8,12 +8,12 @@ import { CheckIcon, button } from "./ui";
 /** One discrepancy with its PO/shipment context (dashboard and Discrepancies page). */
 export default function DiscrepancyItem({ d, onResolve, compact = false }: { d: DiscrepancyListItem; onResolve?: () => void; compact?: boolean }) {
   return (
-    <article className={`rounded-xl border px-4 py-3 ${d.status === "OPEN" ? "border-red-200 bg-red-50/50" : "border-slate-200 bg-white"}`}>
+    <article className={`rounded-md border px-4 py-3 ${d.status === "OPEN" ? "border-red-200 bg-red-50/50" : "border-slate-200 bg-white"}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
             <DiscrepancyBadge type={d.type} status={d.status} />
-            <Link to={`/pos/${d.po_id}`} className="font-bold text-brand-navy hover:text-brand-red">
+            <Link to={`/pos/${d.po_id}`} className="font-bold text-ink hover:text-cobalt">
               {d.po_number}
             </Link>
             <span className="text-sm text-slate-500">
@@ -23,7 +23,7 @@ export default function DiscrepancyItem({ d, onResolve, compact = false }: { d: 
           {d.item_name && <p className="mt-1 text-sm font-semibold text-slate-700">{d.item_name}</p>}
         </div>
         {onResolve && d.status === "OPEN" && (
-          <button type="button" className={button("red", "sm")} onClick={onResolve}>
+          <button type="button" className={button("primary", "sm")} onClick={onResolve}>
             <CheckIcon className="h-3.5 w-3.5" />
             Resolve
           </button>
@@ -40,7 +40,7 @@ export default function DiscrepancyItem({ d, onResolve, compact = false }: { d: 
         </div>
       )}
       {d.resolution_note && (
-        <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        <p className="mt-2 rounded bg-slate-50 px-3 py-2 text-sm text-slate-700">
           <strong>Resolved</strong>
           {d.resolved_at && ` ${fmtDateTime(d.resolved_at)}`}
           {d.resolved_by_name && ` by ${d.resolved_by_name}`}: {d.resolution_note}

@@ -14,7 +14,7 @@ import {
   SearchIcon,
   Select,
   inputCls,
-  redBtn,
+  primaryBtn,
   tableHead,
   td,
   th,
@@ -74,19 +74,18 @@ export default function PoListPage() {
 
   const title = isVendor ? "My purchase orders" : "Purchase orders";
   const description = isVendor
-    ? "Every PO Carsem has issued to you. Delivered and cancelled POs stay under History."
+    ? "Every PO Reindeers has issued to you. Delivered and cancelled POs stay under History."
     : user.role === "receiving"
       ? "POs that have shipments on the way or already received."
       : "Search by PO number, vendor or item, and filter by status.";
 
   return (
     <Card
-      eyebrow={isVendor ? user.vendor_name ?? "Vendor" : "Purchasing"}
       title={title}
       description={description}
       actions={
         isPurchasing && (
-          <Link to="/pos/new" className={redBtn}>
+          <Link to="/pos/new" className={primaryBtn}>
             <PlusIcon className="h-4 w-4" />
             New PO
           </Link>
@@ -94,7 +93,7 @@ export default function PoListPage() {
       }
     >
       {isVendor && (
-        <div className="mb-5 inline-flex rounded-xl border border-blue-100 bg-brand-ice p-1" role="tablist">
+        <div className="mb-5 inline-flex rounded bg-canvas p-0.5" role="tablist">
           {[
             ["open", "Open"],
             ["closed", "History"],
@@ -105,8 +104,8 @@ export default function PoListPage() {
               role="tab"
               aria-selected={filters.state === value}
               onClick={() => setFilter("state", value)}
-              className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
-                filters.state === value ? "bg-white text-brand-navy shadow-sm" : "text-slate-500 hover:text-brand-navy"
+              className={`rounded px-4 py-2 text-sm font-bold transition-colors ${
+                filters.state === value ? "bg-white text-ink shadow-sm" : "text-slate-500 hover:text-ink"
               }`}
             >
               {label}
@@ -161,8 +160,8 @@ export default function PoListPage() {
               type="button"
               aria-pressed={on}
               onClick={() => setFilter(key, on ? "" : "true")}
-              className={`rounded-full border px-4 py-2 text-xs font-bold transition ${
-                on ? "border-brand-red bg-red-50 text-brand-red" : "border-blue-100 bg-white text-slate-600 hover:border-brand-blue"
+              className={`rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
+                on ? "border-ink bg-ink text-white" : "border-line bg-white text-slate-600 hover:border-ink"
               }`}
             >
               {label}
@@ -181,7 +180,7 @@ export default function PoListPage() {
       )}
       {data && data.items.length > 0 && (
         <>
-          <div className="overflow-x-auto rounded-xl border border-blue-100">
+          <div className="overflow-x-auto rounded-md border border-line">
             <table className="w-full min-w-[760px] border-collapse text-left text-sm">
               <thead className={tableHead}>
                 <tr>
@@ -198,10 +197,10 @@ export default function PoListPage() {
                   <tr
                     key={po.id}
                     onClick={() => navigate(`/pos/${po.id}`)}
-                    className="cursor-pointer border-t border-blue-50 transition hover:bg-brand-ice/60"
+                    className="cursor-pointer border-t border-line-soft transition hover:bg-canvas/60"
                   >
-                    <td className={`${td} font-bold text-brand-navy`}>
-                      <Link to={`/pos/${po.id}`} onClick={(e) => e.stopPropagation()} className="hover:text-brand-red">
+                    <td className={`${td} font-bold text-ink`}>
+                      <Link to={`/pos/${po.id}`} onClick={(e) => e.stopPropagation()} className="hover:text-cobalt">
                         {po.po_number}
                       </Link>
                     </td>
@@ -216,7 +215,7 @@ export default function PoListPage() {
                       </div>
                     </td>
                     <td className={`${td} whitespace-nowrap text-slate-600`}>{fmtDate(po.issue_date)}</td>
-                    <td className={`${td} whitespace-nowrap ${po.overdue ? "font-bold text-brand-red" : "text-slate-600"}`}>
+                    <td className={`${td} whitespace-nowrap ${po.overdue ? "font-bold text-red-700" : "text-slate-600"}`}>
                       {fmtDate(po.required_date)}
                     </td>
                   </tr>

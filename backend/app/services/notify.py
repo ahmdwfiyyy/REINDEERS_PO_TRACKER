@@ -15,8 +15,8 @@ def _send(db: Session, users: list[User], *, type: str, message: str, link: str 
         email.send(
             db,
             to=user.email,
-            subject=f"[Carsem PO Tracker] {message}",
-            body=f"Hello {user.name},\n\n{message}\n\nOpen: {url}\n\nThis is an automated message from the Carsem PO Tracker.",
+            subject=f"[Reindeers PO Tracker] {message}",
+            body=f"Hello {user.name},\n\n{message}\n\nOpen: {url}\n\nThis is an automated message from the Reindeers PO Tracker.",
         )
 
 

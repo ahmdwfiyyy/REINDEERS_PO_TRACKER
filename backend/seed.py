@@ -102,19 +102,20 @@ def main() -> None:
     password = get_settings().seed_password
     db = SessionLocal()
     try:
-        if db.scalar(select(User).where(User.email == "purchasing@carsem.com")):
-            print("Demo data already exists - nothing to do. Use --reset to start over.")
+        # Any existing account means the database is already set up (old demo emails included)
+        if db.scalar(select(User.id).limit(1)):
+            print("The database already has accounts - nothing to do. Use --reset to start over.")
             return
 
-        purchasing = create_user(db, name="Nurul Purchasing", email="purchasing@carsem.com", password=password, role=Role.PURCHASING)
-        receiving = create_user(db, name="Hafiz Receiving", email="receiving@carsem.com", password=password, role=Role.RECEIVING)
+        purchasing = create_user(db, name="Nurul Purchasing", email="purchasing@reindeers.com", password=password, role=Role.PURCHASING)
+        receiving = create_user(db, name="Hafiz Receiving", email="receiving@reindeers.com", password=password, role=Role.RECEIVING)
 
         apex = Vendor(name="Apex Industrial Supplies Sdn Bhd", contact_person="Lim Wei Ming", email="sales@apex.example.com", phone="+60 5-555 0101")
         borneo = Vendor(name="Borneo Precision Parts Sdn Bhd", contact_person="Siti Aminah", email="orders@borneo.example.com", phone="+60 82-555 0202")
         db.add_all([apex, borneo])
         db.flush()
-        apex_user = create_user(db, name="Lim Wei Ming", email="vendor@apex.example.com", password=password, role=Role.VENDOR, vendor_id=apex.id)
-        borneo_user = create_user(db, name="Siti Aminah", email="vendor@borneo.example.com", password=password, role=Role.VENDOR, vendor_id=borneo.id)
+        apex_user = create_user(db, name="Lim Wei Ming", email="sales@apex.com", password=password, role=Role.VENDOR, vendor_id=apex.id)
+        borneo_user = create_user(db, name="Siti Aminah", email="orders@borneo.com", password=password, role=Role.VENDOR, vendor_id=borneo.id)
 
         d = today()
 
@@ -168,7 +169,7 @@ def main() -> None:
 
         db.commit()
         print("Demo data created. Sign in with any of these (password: SEED_PASSWORD):")
-        for email in ("purchasing@carsem.com", "receiving@carsem.com", "vendor@apex.example.com", "vendor@borneo.example.com"):
+        for email in ("purchasing@reindeers.com", "receiving@reindeers.com", "sales@apex.com", "orders@borneo.com"):
             print(f"  {email}")
     finally:
         db.close()

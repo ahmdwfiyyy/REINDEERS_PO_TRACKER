@@ -17,7 +17,7 @@ import {
   Spinner,
   button,
   inputCls,
-  redBtn,
+  primaryBtn,
   smallBtn,
   tableHead,
   td,
@@ -34,7 +34,7 @@ function FormButtons({ busy, label, onClose }: { busy: boolean; label: string; o
       <button type="button" className={button("secondary", "lg")} onClick={onClose}>
         Cancel
       </button>
-      <button type="submit" disabled={busy} className={redBtn}>
+      <button type="submit" disabled={busy} className={primaryBtn}>
         {busy && <Spinner />}
         {label}
       </button>
@@ -187,8 +187,8 @@ function EditUserModal({ user, isSelf, onClose, onSaved }: { user: User; isSelf:
         <Field label="Full name">
           <input required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
         </Field>
-        <label className={`flex items-start gap-3 rounded-xl border border-blue-100 px-4 py-3 ${isSelf ? "opacity-50" : ""}`}>
-          <input type="checkbox" disabled={isSelf} checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="mt-1 h-4 w-4 accent-[#0b3c91]" />
+        <label className={`flex items-start gap-3 rounded-md border border-line px-4 py-3 ${isSelf ? "opacity-50" : ""}`}>
+          <input type="checkbox" disabled={isSelf} checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="mt-1 h-4 w-4 accent-[#0a3dff]" />
           <span>
             <span className="block text-sm font-bold text-slate-800">Account active</span>
             <span className="block text-xs text-slate-500">
@@ -238,11 +238,10 @@ export default function AdminPage() {
       <Banner notice={notice} />
 
       <Card
-        eyebrow="Purchasing"
         title="Vendors"
         description="Vendor companies are never deleted, so their delivery history stays on record."
         actions={
-          <button type="button" className={redBtn} onClick={() => setDialog({ kind: "vendor", vendor: null })}>
+          <button type="button" className={primaryBtn} onClick={() => setDialog({ kind: "vendor", vendor: null })}>
             <PlusIcon className="h-4 w-4" />
             Add vendor
           </button>
@@ -268,8 +267,8 @@ export default function AdminPage() {
               </thead>
               <tbody>
                 {vendors.map((v) => (
-                  <tr key={v.id} className="border-t border-blue-50">
-                    <td className={`${td} font-bold text-brand-navy`}>{v.name}</td>
+                  <tr key={v.id} className="border-t border-line-soft">
+                    <td className={`${td} font-bold text-ink`}>{v.name}</td>
                     <td className={`${td} text-slate-600`}>
                       <p>{v.contact_person ?? "—"}</p>
                       <p className="text-xs text-slate-400">{[v.email, v.phone].filter(Boolean).join(" · ")}</p>
@@ -294,11 +293,10 @@ export default function AdminPage() {
       </Card>
 
       <Card
-        eyebrow="Purchasing"
         title="Users"
         description="Vendor logins, Receiving staff and Purchasing staff."
         actions={
-          <button type="button" className={redBtn} onClick={() => setDialog({ kind: "addUser" })}>
+          <button type="button" className={primaryBtn} onClick={() => setDialog({ kind: "addUser" })}>
             <PlusIcon className="h-4 w-4" />
             Add user
           </button>
@@ -319,7 +317,7 @@ export default function AdminPage() {
             </thead>
             <tbody>
               {users.map((u) => (
-                <tr key={u.id} className={`border-t border-blue-50 ${u.is_active ? "" : "text-slate-400"}`}>
+                <tr key={u.id} className={`border-t border-line-soft ${u.is_active ? "" : "text-slate-400"}`}>
                   <td className={td}>
                     <p className="font-bold">{u.name}</p>
                     <p className="text-xs text-slate-400">{u.email}</p>

@@ -1,6 +1,6 @@
-# Carsem PO Tracker
+# Reindeers PO Tracker
 
-Tracks the delivery of purchase order (PO) items between Carsem **Purchasing**, **Receiving** and **vendors**:
+Tracks the delivery of purchase order (PO) items between Reindeers **Purchasing**, **Receiving** and **vendors**:
 Issued → Preparing → On the way → (Partially) Delivered, with discrepancies flagged to Purchasing.
 
 Each role (Purchasing, Receiving, Vendor) signs in and sees only what it should; access is enforced on the backend.
@@ -26,7 +26,7 @@ FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · React 18 + TypeScript + V
 ## Run it
 
 ```bash
-cp .env.example .env              # then change SECRET_KEY
+cp .env.example .env              # then set SECRET_KEY (required, 32+ random characters)
 docker compose up --build -d      # db, backend (runs migrations on start), frontend
 docker compose exec backend python seed.py
 ```
@@ -41,10 +41,10 @@ docker compose exec backend python seed.py
 
 | Role | Email |
 |---|---|
-| Purchasing | purchasing@carsem.com |
-| Receiving | receiving@carsem.com |
-| Vendor (Apex Industrial Supplies) | vendor@apex.example.com |
-| Vendor (Borneo Precision Parts) | vendor@borneo.example.com |
+| Purchasing | purchasing@reindeers.com |
+| Receiving | receiving@reindeers.com |
+| Vendor (Apex Industrial Supplies) | sales@apex.com |
+| Vendor (Borneo Precision Parts) | orders@borneo.com |
 
 ## Development
 
@@ -81,7 +81,7 @@ backend/
   seed.py
 frontend/src/
   api/          fetch client, types, formatting
-  components/   UI kit (Carsem Shipping Portal style), layout, status badges
+  components/   UI kit (Reindeers Shipping Portal style), layout, status badges
   context/      AuthContext
   pages/        login, dashboard, PO list/detail/form, discrepancies, incoming shipments, receive form, vendors & users
 ```
