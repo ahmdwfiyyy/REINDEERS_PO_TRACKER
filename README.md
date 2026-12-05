@@ -80,10 +80,14 @@ switches automatically (it sees `VERCEL=1`):
 - uploads are capped at 4 MB, under Vercel's 4.5 MB request limit
 - the background overdue loop is off; a daily cron job does that work instead (`backend/vercel.json`, 19:00 UTC = 03:00 MYT)
 
-With `DEMO_MODE=true`:
-- the login page lists the demo accounts
-- those accounts can't be renamed, deactivated or have their password changed
+With `DEMO_MODE=true` (a demo-only site: don't keep real data on it):
+- the landing page (`/`) shows **Try the demo**: visitors pick a role (Purchasing, Receiving or one of the two
+  vendors) and are signed in as that demo account without a password (`POST /api/auth/demo-login`)
+- **Sign in** still opens the normal login form for any other account
+- the demo accounts can't be renamed, deactivated or have their password changed
 - the daily job wipes and reseeds all data
+
+Without it, the landing page offers only **Sign in**, and demo sign-in is switched off.
 
 ### 1. Database (Neon)
 1. Create a project at neon.com in the region **AWS Asia Pacific (Singapore)**.

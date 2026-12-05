@@ -37,6 +37,10 @@ class UserOut(ORM):
     is_demo: bool = False  # a shared demo login (DEMO_MODE): its password, name and status can't be changed
 
 
+class DemoLoginRequest(BaseModel):
+    email: str  # one of the demo accounts (services/demo.py)
+
+
 class LoginResponse(BaseModel):
     token: str
     user: UserOut

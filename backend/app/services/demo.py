@@ -6,6 +6,8 @@
   with DEMO_MODE on, by the daily cron job so visitors' changes last at most a day).
 - is_demo_account(): with DEMO_MODE on, the shared demo logins can't have their password, name or
   active flag changed, so one visitor can't lock the next one out.
+- With DEMO_MODE on, visitors enter through "Try the demo" on the landing page: they pick a role and
+  POST /api/auth/demo-login signs them in as that demo account, without a password.
 """
 from dataclasses import dataclass
 from datetime import timedelta
@@ -36,14 +38,19 @@ class DemoAccount:
     email: str
     name: str
     role: Role
-    label: str  # shown on the login page
+    label: str  # shown in the "Try it as..." chooser
+    blurb: str  # what this role does, one line
 
 
 DEMO_ACCOUNTS = (
-    DemoAccount("purchasing@reindeers.com", "Nurul Purchasing", Role.PURCHASING, "Purchasing"),
-    DemoAccount("receiving@reindeers.com", "Hafiz Receiving", Role.RECEIVING, "Receiving"),
-    DemoAccount("sales@apex.com", "Lim Wei Ming", Role.VENDOR, "Vendor: Apex Industrial Supplies"),
-    DemoAccount("orders@borneo.com", "Siti Aminah", Role.VENDOR, "Vendor: Borneo Precision Parts"),
+    DemoAccount("purchasing@reindeers.com", "Nurul Purchasing", Role.PURCHASING, "Purchasing",
+                "Issue POs, watch the dashboard, resolve problems and manage vendors."),
+    DemoAccount("receiving@reindeers.com", "Hafiz Receiving", Role.RECEIVING, "Receiving",
+                "See what's arriving at the dock and check deliveries in, flagging anything wrong."),
+    DemoAccount("sales@apex.com", "Lim Wei Ming", Role.VENDOR, "Vendor: Apex Industrial Supplies",
+                "Acknowledge new POs and dispatch goods, in full or in parts."),
+    DemoAccount("orders@borneo.com", "Siti Aminah", Role.VENDOR, "Vendor: Borneo Precision Parts",
+                "A second vendor: sees only Borneo's own POs, never Apex's."),
 )
 DEMO_EMAILS = frozenset(a.email for a in DEMO_ACCOUNTS)
 
