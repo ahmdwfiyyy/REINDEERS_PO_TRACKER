@@ -61,4 +61,10 @@ def health():
     return {"status": "ok"}
 
 
+@api.get("/config", tags=["health"])
+def public_config():
+    """Settings the frontend needs before it talks to anything else (no login required: nothing secret here)."""
+    return {"max_upload_mb": get_settings().max_upload_mb}
+
+
 app.include_router(api)

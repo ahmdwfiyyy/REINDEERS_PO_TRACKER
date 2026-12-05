@@ -27,12 +27,13 @@ from app.models import (
 )
 from app.schemas.shipments import AcknowledgeRequest, DiscrepancyIn, ReceiveRequest, ShipmentCreate
 from app.services.errors import ServiceError
-from app.services.notify import notify_purchasing, notify_vendor
+from app.services.notify import notify_purchasing, notify_receiving, notify_vendor
 from app.services.status import (
     ZERO,
     ItemTotals,
     can_change_shipment_status,
     item_totals,
+    lock_po,
     outstanding_qty,
     record_status,
     refresh_po_status,
@@ -55,6 +56,7 @@ def _po_link(po: PurchaseOrder) -> str:
 # --------------------------------------------------------------------------- vendor: acknowledge
 def acknowledge_po(db: Session, po: PurchaseOrder, user: User, body: AcknowledgeRequest) -> int:
     """Vendor confirms item names/quantities. Returns how many lines differ from the PO."""
+    lock_po(db, po)  # a double-click must not acknowledge twice
     if po.status == POStatus.CANCELLED:
         raise ServiceError("This PO has been cancelled", 409)
     if po.acknowledged_at is not None:
@@ -106,6 +108,7 @@ def acknowledge_po(db: Session, po: PurchaseOrder, user: User, body: Acknowledge
 
 # --------------------------------------------------------------------------- vendor: dispatch
 def create_shipment(db: Session, po: PurchaseOrder, user: User, body: ShipmentCreate, today: date) -> Shipment:
+    lock_po(db, po)  # outstanding quantities and the shipment number must not change under us
     if po.status in (POStatus.CANCELLED, POStatus.DELIVERED):
         raise ServiceError(f"A {po.status.lower()} PO cannot be shipped", 409)
     if po.acknowledged_at is None:
@@ -155,15 +158,13 @@ def create_shipment(db: Session, po: PurchaseOrder, user: User, body: ShipmentCr
         note=f"{shipment.shipment_no} dispatched{' (partial delivery)' if is_partial else ''} via {body.courier}",
     )
     refresh_po_status(db, po, user, note=f"Shipment {shipment.shipment_no} dispatched")
-    notify_purchasing(
-        db,
-        type="shipment_dispatched",
-        message=(
-            f"{po.po_number}: {po.vendor.name} dispatched {shipment.shipment_no}"
-            f"{' (partial)' if is_partial else ''}, expected {body.expected_delivery_date:%d %b %Y}."
-        ),
-        link=_po_link(po),
+    message = (
+        f"{po.po_number}: {po.vendor.name} dispatched {shipment.shipment_no}"
+        f"{' (partial)' if is_partial else ''}, expected {body.expected_delivery_date:%d %b %Y}."
     )
+    notify_purchasing(db, type="shipment_dispatched", message=message, link=_po_link(po))
+    # Receiving's link goes straight to the receive form for this shipment
+    notify_receiving(db, type="shipment_dispatched", message=message, link=f"/shipments/{shipment.id}/receive")
     db.flush()
     return shipment
 
@@ -225,8 +226,10 @@ def _add_discrepancies(
 
 
 def receive_shipment(db: Session, shipment: Shipment, user: User, body: ReceiveRequest) -> Shipment:
-    _check_transition(shipment, ShipmentStatus.DELIVERED)
     po = shipment.po
+    lock_po(db, po)  # one receipt per shipment, and no cancel in between
+    db.refresh(shipment)  # its status as it is now, under the lock
+    _check_transition(shipment, ShipmentStatus.DELIVERED)
     if po.status == POStatus.CANCELLED:
         raise ServiceError("This PO has been cancelled; contact Purchasing before receiving", 409)
 

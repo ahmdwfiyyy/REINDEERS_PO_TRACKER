@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { UPLOAD_ACCEPT, download, errorText, uploadFiles } from "../api/client";
+import { useEffect, useRef, useState } from "react";
+import { UPLOAD_ACCEPT, download, errorText, getUploadLimitMb, uploadFiles } from "../api/client";
 import type { Attachment, EntityType } from "../api/types";
 import { CloseIcon, PaperclipIcon, Spinner, smallBtn } from "./ui";
 
@@ -34,6 +34,10 @@ export function FileList({ files }: { files: Attachment[] }) {
 /** Pick files to upload later (e.g. together with a form). */
 export function FilePicker({ files, onChange, label = "Add files" }: { files: File[]; onChange: (files: File[]) => void; label?: string }) {
   const input = useRef<HTMLInputElement>(null);
+  const [limitMb, setLimitMb] = useState<number | null>(null);
+  useEffect(() => {
+    getUploadLimitMb().then(setLimitMb);
+  }, []);
   return (
     <div className="space-y-2">
       <input
@@ -69,7 +73,7 @@ export function FilePicker({ files, onChange, label = "Add files" }: { files: Fi
           ))}
         </ul>
       )}
-      <p className="text-xs text-slate-500">PDF, JPG or PNG, up to 10 MB each</p>
+      <p className="text-xs text-slate-500">PDF, JPG or PNG{limitMb ? `, up to ${limitMb} MB each` : ""}</p>
     </div>
   );
 }

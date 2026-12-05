@@ -13,7 +13,7 @@ from app.schemas.common import VendorRef
 from app.schemas.dashboard import DiscrepancyListItem
 from app.services.access import po_visibility
 from app.services.errors import ServiceError
-from app.services.notify import notify_vendor
+from app.services.notify import notify_receiving, notify_vendor
 from app.services.shipment_views import build_shipments, load_shipments
 from app.services.status import can_change_shipment_status, record_status, refresh_po_status
 
@@ -72,10 +72,9 @@ def resolve_discrepancy(db: Session, discrepancy: Discrepancy, user: User, note:
     po = shipment.po
     refresh_po_status(db, po, user)
 
-    notify_vendor(
-        db, po.vendor_id, type="discrepancy_resolved",
-        message=f"{po.po_number}: discrepancy on {shipment.shipment_no} resolved by Reindeers. {note}",
-        link=f"/pos/{po.id}",
-    )
+    message = f"{po.po_number}: discrepancy on {shipment.shipment_no} resolved by Reindeers. {note}"
+    notify_vendor(db, po.vendor_id, type="discrepancy_resolved", message=message, link=f"/pos/{po.id}")
+    # Receiving usually declared it, so they hear how it ended
+    notify_receiving(db, type="discrepancy_resolved", message=message, link=f"/pos/{po.id}")
     db.flush()
     return discrepancy

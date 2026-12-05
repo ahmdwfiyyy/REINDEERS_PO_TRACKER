@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.db import SessionLocal, utcnow
 from app.models import PurchaseOrder, Shipment, ShipmentStatus
-from app.services.notify import notify_purchasing, notify_vendor
+from app.services.notify import notify_purchasing, notify_receiving, notify_vendor
 from app.services.status import CLOSED_PO_STATUSES
 
 log = logging.getLogger("po_tracker.overdue")
@@ -70,6 +70,7 @@ def check_overdue(db: Session, today: date) -> tuple[int, int]:
         link = f"/pos/{s.po_id}"
         notify_purchasing(db, type="shipment_overdue", message=message, link=link)
         notify_vendor(db, s.po.vendor_id, type="shipment_overdue", message=message, link=link)
+        notify_receiving(db, type="shipment_overdue", message=message, link=link)
         s.overdue_notified_at = utcnow()
 
     db.flush()

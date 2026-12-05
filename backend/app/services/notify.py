@@ -1,4 +1,4 @@
-"""In-app notifications plus a (mocked) email for each, sent to Purchasing and/or the PO's vendor."""
+"""In-app notifications plus a (mocked) email for each, sent to Purchasing, Receiving and/or the PO's vendor."""
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -22,6 +22,12 @@ def _send(db: Session, users: list[User], *, type: str, message: str, link: str 
 
 def notify_purchasing(db: Session, *, type: str, message: str, link: str | None = None) -> None:
     users = db.scalars(select(User).where(User.role == Role.PURCHASING, User.is_active.is_(True))).all()
+    _send(db, list(users), type=type, message=message, link=link)
+
+
+def notify_receiving(db: Session, *, type: str, message: str, link: str | None = None) -> None:
+    """Receiving (the dock): told about goods heading their way, late goods and resolved problems."""
+    users = db.scalars(select(User).where(User.role == Role.RECEIVING, User.is_active.is_(True))).all()
     _send(db, list(users), type=type, message=message, link=link)
 
 

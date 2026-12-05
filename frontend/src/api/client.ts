@@ -45,13 +45,27 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 export const sendJson = <T>(path: string, body: unknown, method = "POST") =>
   api<T>(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-export const MAX_UPLOAD_MB = 10;
 export const UPLOAD_ACCEPT = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 
+/** The backend's upload limit (MAX_UPLOAD_MB), fetched once. Falls back to 10 MB if the request fails;
+    the backend still enforces the real limit either way. */
+let uploadLimit: Promise<number> | null = null;
+export function getUploadLimitMb() {
+  uploadLimit ??= fetch("/api/config")
+    .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+    .then((c: { max_upload_mb: number }) => c.max_upload_mb)
+    .catch(() => {
+      uploadLimit = null; // try again next time
+      return 10;
+    });
+  return uploadLimit;
+}
+
 /** Attach a file (PDF/JPG/PNG) to a PO, shipment, receipt or discrepancy. */
-export function uploadFile<T>(entityType: string, entityId: number, file: File) {
-  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
-    return Promise.reject(new ApiError(`${file.name} is larger than ${MAX_UPLOAD_MB} MB`, 400));
+export async function uploadFile<T>(entityType: string, entityId: number, file: File) {
+  const limitMb = await getUploadLimitMb();
+  if (file.size > limitMb * 1024 * 1024) {
+    throw new ApiError(`${file.name} is larger than ${limitMb} MB`, 400);
   }
   const form = new FormData();
   form.set("entity_type", entityType);
