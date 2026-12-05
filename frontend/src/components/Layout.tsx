@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useConfig } from "../api/client";
 import { ROLE_LABELS } from "../api/format";
 import type { Role } from "../api/types";
@@ -27,6 +27,7 @@ const NAV: Record<Role, [string, string, ReactNode][]> = {
 function Header({ onChangePassword }: { onChangePassword: () => void }) {
   const user = useUser();
   const { signOut } = useAuth();
+  const navigate = useNavigate();
   return (
     // No overflow-hidden here: it would clip the notification dropdown. z-30 keeps the dropdown above the page.
     <header className="relative z-30 border-b-2 border-ink bg-white">
@@ -54,7 +55,10 @@ function Header({ onChangePassword }: { onChangePassword: () => void }) {
           )}
           <button
             type="button"
-            onClick={() => signOut()}
+            onClick={() => {
+              signOut();
+              navigate("/", { replace: true }); // back to the landing page
+            }}
             className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-md border-[1.5px] border-ink px-4 text-sm font-bold text-ink transition-colors hover:bg-canvas"
           >
             Sign out

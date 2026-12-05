@@ -119,10 +119,39 @@ def test_demo_protection_is_off_without_demo_mode(client, world):
     assert client.get("/api/config").json()["demo"] is None
 
 
-def test_config_lists_the_demo_logins_in_demo_mode(client, demo):
+def test_config_lists_the_demo_roles_but_never_a_password(client, demo):
     demo_info = client.get("/api/config").json()["demo"]
     assert [a["email"] for a in demo_info["accounts"]] == [a.email for a in DEMO_ACCOUNTS]
-    assert demo_info["password"] == get_settings().seed_password
+    assert all(a["label"] and a["blurb"] for a in demo_info["accounts"])
+    assert "password" not in demo_info
+    assert get_settings().seed_password not in str(demo_info)
+
+
+# --------------------------------------------------------------------------- "Try the demo" sign-in
+def test_demo_login_signs_in_as_the_chosen_role_without_a_password(client, demo):
+    for account in DEMO_ACCOUNTS:
+        res = client.post("/api/auth/demo-login", json={"email": account.email})
+        assert res.status_code == 200, res.text
+        user = res.json()["user"]
+        assert (user["email"], user["role"], user["is_demo"]) == (account.email, account.role, True)
+        # The token works like a normal one
+        me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {res.json()['token']}"})
+        assert me.json()["email"] == account.email
+
+
+def test_demo_login_only_for_the_demo_accounts(client, db, demo):
+    purchasing = demo_login(client, "purchasing@reindeers.com")
+    client.post("/api/users", json={"name": "Visitor", "email": "visitor@example.com", "password": "Visitor-pass-1",
+                                    "role": "purchasing"}, headers=purchasing)
+    # Any other account, even one that exists, still needs its password
+    assert client.post("/api/auth/demo-login", json={"email": "visitor@example.com"}).status_code == 403
+    assert client.post("/api/auth/demo-login", json={"email": "nobody@example.com"}).status_code == 403
+    # Case and spaces don't matter for the demo emails
+    assert client.post("/api/auth/demo-login", json={"email": " Sales@Apex.com "}).status_code == 200
+
+
+def test_demo_login_is_off_without_demo_mode(client, world):
+    assert client.post("/api/auth/demo-login", json={"email": "purchasing@reindeers.com"}).status_code == 404
 
 
 # --------------------------------------------------------------------------- daily cron job

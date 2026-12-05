@@ -17,7 +17,7 @@ export type User = {
 /** Public settings from /api/config, available before signing in. */
 export type AppConfig = {
   max_upload_mb: number;
-  demo: { password: string; resets: string; accounts: { email: string; name: string; label: string }[] } | null;
+  demo: { resets: string; accounts: { email: string; name: string; label: string; blurb: string }[] } | null;
 };
 
 export type Vendor = {

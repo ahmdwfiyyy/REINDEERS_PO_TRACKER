@@ -64,15 +64,14 @@ def health():
 
 @api.get("/config", tags=["health"])
 def public_config():
-    """Settings the frontend needs before anyone signs in. No login required, so nothing secret here:
-    the demo password is only included when DEMO_MODE is on, where it is meant to be public."""
+    """Settings the frontend needs before anyone signs in. No login required, so nothing secret here
+    (demo visitors sign in through /api/auth/demo-login, so no password is ever handed out)."""
     settings = get_settings()
     demo = None
     if settings.demo_mode:
         demo = {
-            "password": settings.seed_password,
             "resets": "every night around 03:00 Malaysia time",
-            "accounts": [{"email": a.email, "name": a.name, "label": a.label} for a in DEMO_ACCOUNTS],
+            "accounts": [{"email": a.email, "name": a.name, "label": a.label, "blurb": a.blurb} for a in DEMO_ACCOUNTS],
         }
     return {"max_upload_mb": settings.max_upload_mb, "demo": demo}
 

@@ -54,6 +54,21 @@
   font-variation-settings: "wdth" 118;
 }
 
+/* Barcode strip on the landing page's delivery slip (same pattern as the Shipping Portal's label) */
+.barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    #000 0 2px,
+    transparent 2px 4px,
+    #000 4px 5px,
+    transparent 5px 8px,
+    #000 8px 11px,
+    transparent 11px 12px,
+    #000 12px 13px,
+    transparent 13px 17px
+  );
+}
+
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,

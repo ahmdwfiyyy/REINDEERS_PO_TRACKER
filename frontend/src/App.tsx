@@ -8,8 +8,9 @@ import AdminPage from "./pages/AdminPage";
 import DashboardPage from "./pages/DashboardPage";
 import DiscrepanciesPage from "./pages/DiscrepanciesPage";
 import IncomingPage from "./pages/IncomingPage";
-import ReceivePage from "./pages/ReceivePage";
+import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
+import ReceivePage from "./pages/ReceivePage";
 import PoDetailPage from "./pages/PoDetailPage";
 import PoFormPage from "./pages/PoFormPage";
 import PoListPage from "./pages/PoListPage";
@@ -32,16 +33,19 @@ function RequireRole({ roles, children }: { roles: Role[]; children: ReactNode }
   return <>{children}</>;
 }
 
-/** Each role's start page. */
+/** "/": the landing page for visitors, each role's start page for signed-in users. */
 function Home() {
-  const { user } = useAuth();
-  const home = user?.role === "receiving" ? "/incoming" : user?.role === "purchasing" ? "/dashboard" : "/pos";
+  const { user, loading } = useAuth();
+  if (loading) return <Loading />;
+  if (!user) return <LandingPage />;
+  const home = user.role === "receiving" ? "/incoming" : user.role === "purchasing" ? "/dashboard" : "/pos";
   return <Navigate to={home} replace />;
 }
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
       <Route
         element={
@@ -50,7 +54,6 @@ export default function App() {
           </RequireAuth>
         }
       >
-        <Route index element={<Home />} />
         <Route
           path="/dashboard"
           element={
