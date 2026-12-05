@@ -1,7 +1,7 @@
 from typing import Annotated
+from urllib.parse import quote
 
-from fastapi import APIRouter, File, Form, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, File, Form, Response, UploadFile
 
 from app.core.config import get_settings
 from app.core.deps import DB, CurrentUser
@@ -38,7 +38,15 @@ async def upload(
 def download(attachment_id: int, db: DB, user: CurrentUser):
     """Only users who can see the attachment's PO can download it."""
     attachment = get_attachment_for_user(db, attachment_id, user)
-    path = get_storage().path(attachment.stored_path)
-    if not path.is_file():
+    data = get_storage(db).read(attachment.stored_path)
+    if data is None:
         raise ServiceError("File is missing from storage", 404)
-    return FileResponse(path, media_type=attachment.mime_type, filename=attachment.filename)
+    return Response(data, media_type=attachment.mime_type, headers={"Content-Disposition": _disposition(attachment.filename)})
+
+
+def _disposition(filename: str) -> str:
+    """Same header FileResponse sends: a plain name when it is ASCII, the RFC 5987 form otherwise."""
+    quoted = quote(filename)
+    if quoted != filename:
+        return f"attachment; filename*=utf-8''{quoted}"
+    return f'attachment; filename="{filename}"'

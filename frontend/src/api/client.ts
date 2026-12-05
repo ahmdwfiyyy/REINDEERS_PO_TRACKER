@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import type { AppConfig } from "./types";
+
 // ---------------------------------------------------------------------------
 // Talking to the FastAPI backend (/api is proxied by Vite in dev and by nginx in Docker)
 // ---------------------------------------------------------------------------
@@ -47,18 +50,33 @@ export const sendJson = <T>(path: string, body: unknown, method = "POST") =>
 
 export const UPLOAD_ACCEPT = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 
-/** The backend's upload limit (MAX_UPLOAD_MB), fetched once. Falls back to 10 MB if the request fails;
-    the backend still enforces the real limit either way. */
-let uploadLimit: Promise<number> | null = null;
-export function getUploadLimitMb() {
-  uploadLimit ??= fetch("/api/config")
+/** Public settings (/api/config), fetched once. If the request fails, a safe fallback is returned and
+    the next call tries again; the backend enforces the real upload limit either way. */
+let appConfig: Promise<AppConfig> | null = null;
+const FALLBACK_CONFIG: AppConfig = { max_upload_mb: 4, demo: null };
+export function getConfig() {
+  appConfig ??= fetch("/api/config")
     .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-    .then((c: { max_upload_mb: number }) => c.max_upload_mb)
     .catch(() => {
-      uploadLimit = null; // try again next time
-      return 10;
+      appConfig = null;
+      return FALLBACK_CONFIG;
     });
-  return uploadLimit;
+  return appConfig;
+}
+
+export const getUploadLimitMb = () => getConfig().then((c) => c.max_upload_mb);
+
+/** The public settings in a component (null until loaded). */
+export function useConfig() {
+  const [config, setConfig] = useState<AppConfig | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getConfig().then((c) => alive && setConfig(c));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return config;
 }
 
 /** Attach a file (PDF/JPG/PNG) to a PO, shipment, receipt or discrepancy. */

@@ -34,6 +34,7 @@ class UserOut(ORM):
     vendor_name: str | None = None
     is_active: bool
     created_at: datetime
+    is_demo: bool = False  # a shared demo login (DEMO_MODE): its password, name and status can't be changed
 
 
 class LoginResponse(BaseModel):

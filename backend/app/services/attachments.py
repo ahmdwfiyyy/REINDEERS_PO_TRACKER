@@ -79,7 +79,7 @@ def save_attachment(
         raise ServiceError("Only PDF, JPG and PNG files can be uploaded")
 
     extension = EXTENSIONS[mime]
-    stored = get_storage().save(data, extension)
+    stored = get_storage(db).save(data, extension)
     attachment = Attachment(
         entity_type=entity_type,
         entity_id=entity_id,

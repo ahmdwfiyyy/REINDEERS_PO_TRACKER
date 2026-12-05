@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { errorText, sendJson } from "../api/client";
+import { errorText, sendJson, useConfig } from "../api/client";
 import type { User } from "../api/types";
-import { Banner, Brand, Field, Spinner, inputCls, panel, primaryBtn } from "../components/ui";
+import { Banner, Brand, Field, Spinner, button, inputCls, panel, primaryBtn } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
@@ -15,6 +15,7 @@ export default function LoginPage() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const demo = useConfig()?.demo;
 
   const from = (location.state as { from?: string } | null)?.from ?? "/";
   if (user) return <Navigate to={from} replace />;
@@ -96,7 +97,44 @@ export default function LoginPage() {
           </form>
         </section>
 
-        <p className="mt-5 text-center text-sm text-slate-600">No account yet, or forgot your password? Ask Reindeers Purchasing.</p>
+        {demo ? (
+          // Public portfolio demo: the shared logins, one click to fill the form
+          <section className={`${panel} mt-6`}>
+            <div className="border-b border-line-soft px-6 py-4">
+              <h2 className="font-wide text-lg font-extrabold tracking-[-0.02em] text-ink">Try the demo</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Sign in as any role. Try the whole flow: Purchasing issues a PO, the vendor acknowledges and ships it, Receiving
+                checks it in. Data resets {demo.resets}.
+              </p>
+            </div>
+            <ul className="divide-y divide-line-soft">
+              {demo.accounts.map((a) => (
+                <li key={a.email} className="flex items-center justify-between gap-3 px-6 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-ink">{a.label}</p>
+                    <p className="truncate text-xs text-slate-500">{a.email}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className={`${button("secondary", "sm")} shrink-0 whitespace-nowrap`}
+                    onClick={() => {
+                      setEmail(a.email);
+                      setPassword(demo.password);
+                      setError("");
+                    }}
+                  >
+                    Use this account
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="border-t border-line-soft px-6 py-3 text-xs text-slate-500">
+              Password for all: <span className="font-mono font-semibold text-ink">{demo.password}</span>
+            </p>
+          </section>
+        ) : (
+          <p className="mt-5 text-center text-sm text-slate-600">No account yet, or forgot your password? Ask Reindeers Purchasing.</p>
+        )}
       </div>
     </div>
   );

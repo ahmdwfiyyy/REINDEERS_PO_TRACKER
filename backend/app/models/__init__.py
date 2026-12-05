@@ -12,6 +12,7 @@ from app.models.tables import (
     Shipment,
     ShipmentItem,
     StatusHistory,
+    StoredFile,
     User,
     Vendor,
 )
@@ -34,6 +35,7 @@ __all__ = [
     "ShipmentItem",
     "ShipmentStatus",
     "StatusHistory",
+    "StoredFile",
     "User",
     "Vendor",
 ]

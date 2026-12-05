@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { NavLink, Outlet } from "react-router-dom";
+import { useConfig } from "../api/client";
 import { ROLE_LABELS } from "../api/format";
 import type { Role } from "../api/types";
 import { useUser, useAuth } from "../context/AuthContext";
@@ -39,15 +40,18 @@ function Header({ onChangePassword }: { onChangePassword: () => void }) {
             </p>
           </div>
           <NotificationBell />
-          <button
-            type="button"
-            onClick={onChangePassword}
-            aria-label="Change password"
-            title="Change password"
-            className="grid h-10 w-10 place-items-center rounded-md text-ink transition-colors hover:bg-canvas"
-          >
-            <KeyIcon className="h-5 w-5" />
-          </button>
+          {/* Shared demo logins keep their password, so there is nothing to change */}
+          {!user.is_demo && (
+            <button
+              type="button"
+              onClick={onChangePassword}
+              aria-label="Change password"
+              title="Change password"
+              className="grid h-10 w-10 place-items-center rounded-md text-ink transition-colors hover:bg-canvas"
+            >
+              <KeyIcon className="h-5 w-5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => signOut()}
@@ -61,12 +65,24 @@ function Header({ onChangePassword }: { onChangePassword: () => void }) {
   );
 }
 
+/** Public demo only: a one-line reminder that this is a sandbox that gets wiped. */
+export function DemoBar() {
+  const demo = useConfig()?.demo;
+  if (!demo) return null;
+  return (
+    <div className="bg-ink px-4 py-2 text-center text-xs font-semibold text-white">
+      Portfolio demo: try anything. All data resets {demo.resets}.
+    </div>
+  );
+}
+
 export default function Layout() {
   const user = useUser();
   const [changingPassword, setChangingPassword] = useState(false);
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <DemoBar />
       <Header onChangePassword={() => setChangingPassword(true)} />
 
       <main className="mx-auto w-full max-w-[1180px] flex-1 px-4 py-7 sm:px-8 sm:py-10">
