@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { errorText, sendJson, uploadFiles } from "../api/client";
-import { qty, today } from "../api/format";
+import { qty, sameName, today } from "../api/format";
 import type { Discrepancy, DiscrepancyType, PODetail, Shipment } from "../api/types";
 import { FilePicker } from "./Attachments";
 import { DISCREPANCY_TYPES } from "./StatusBadge";
@@ -31,7 +31,7 @@ export function AcknowledgeModal({ po, onClose, onDone }: { po: PODetail; onClos
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const changed = lines.filter((l, n) => l.name.trim() !== po.items[n].item_name || Number(l.qty) !== po.items[n].quantity_ordered).length;
+  const changed = lines.filter((l, n) => !sameName(l.name, po.items[n].item_name) || Number(l.qty) !== po.items[n].quantity_ordered).length;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -57,7 +57,7 @@ export function AcknowledgeModal({ po, onClose, onDone }: { po: PODetail; onClos
         <div className="space-y-3">
           {lines.map((l, n) => {
             const item = po.items[n];
-            const differs = l.name.trim() !== item.item_name || Number(l.qty) !== item.quantity_ordered;
+            const differs = !sameName(l.name, item.item_name) || Number(l.qty) !== item.quantity_ordered;
             return (
               <div key={l.id} className={`grid gap-3 rounded-md border p-3 sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] ${differs ? "border-amber-300 bg-amber-50/60" : "border-line"}`}>
                 <Field label={`#${item.line_no} Item name`} hint={differs ? `Ordered: ${item.item_name}, ${qty(item.quantity_ordered)} ${item.unit}` : undefined}>

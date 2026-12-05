@@ -8,7 +8,7 @@ from app.models import PurchaseOrder, Shipment, StatusHistory
 from app.schemas.common import VendorRef
 from app.schemas.pos import HistoryOut, PODetail, POItemOut, POListItem
 from app.services.po import is_locked, open_discrepancy_expr, overdue_expr
-from app.services.shipment_views import build_shipments, load_shipments
+from app.services.shipment_views import attachments_for, build_shipments, load_shipments
 from app.services.status import CLOSED_PO_STATUSES, ZERO, ItemTotals, item_totals, outstanding_qty
 
 
@@ -96,6 +96,7 @@ def build_po_detail(db: Session, po: PurchaseOrder, today: date) -> PODetail:
         can_ship=can_ship and po.acknowledged_at is not None and po.status not in CLOSED_PO_STATUSES,
         items=items,
         shipments=shipment_out,
+        attachments=attachments_for(db, "po", po.id),
         history=[
             HistoryOut(
                 id=h.id,

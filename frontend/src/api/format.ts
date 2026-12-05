@@ -31,3 +31,7 @@ export function today() {
 }
 
 export const ROLE_LABELS = { purchasing: "Purchasing", receiving: "Receiving", vendor: "Vendor" } as const;
+
+/** Item names match when they differ only in case or spacing (same rule as the backend's norm()). */
+export const normName = (text: string | null | undefined) => (text ?? "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+export const sameName = (a: string | null | undefined, b: string | null | undefined) => normName(a) === normName(b);

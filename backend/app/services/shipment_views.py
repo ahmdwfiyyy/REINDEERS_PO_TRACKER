@@ -38,6 +38,22 @@ def _attachments(db: Session, targets: dict[str, set[int]]) -> dict[tuple[str, i
     return result
 
 
+def attachments_for(db: Session, kind: str, entity_id: int) -> list[AttachmentOut]:
+    """Files attached to one entity (e.g. a PO), with the uploader's name."""
+    rows = db.execute(
+        select(Attachment, User.name)
+        .outerjoin(User, User.id == Attachment.uploaded_by)
+        .where(Attachment.entity_type == kind, Attachment.entity_id == entity_id)
+        .order_by(Attachment.id)
+    ).all()
+    out = []
+    for attachment, name in rows:
+        item = AttachmentOut.model_validate(attachment)
+        item.uploaded_by_name = name
+        out.append(item)
+    return out
+
+
 def build_shipments(db: Session, shipments: Sequence[Shipment], today: date) -> list[ShipmentDetail]:
     receipts = [r for s in shipments for r in s.receipts]
     discrepancies = [d for s in shipments for d in s.discrepancies]

@@ -28,6 +28,17 @@ ZERO = Decimal(0)
 CLOSED_PO_STATUSES = (POStatus.DELIVERED, POStatus.CANCELLED)
 
 
+def lock_po(db: Session, po: PurchaseOrder) -> None:
+    """Lock the PO row until the transaction ends (SELECT ... FOR UPDATE) and reload it.
+
+    Every change that depends on what is outstanding or in transit (acknowledge, dispatch, receive, cancel)
+    takes this lock first, so two such requests on the same PO run one after the other instead of both
+    reading the same totals: no duplicate shipment numbers, no shipping more than is outstanding.
+    Requests on different POs are not affected. (SQLite ignores the lock; Postgres is the real target.)
+    """
+    db.refresh(po, with_for_update=True)
+
+
 # --------------------------------------------------------------------------- pure rules (unit tested)
 @dataclass(frozen=True)
 class ItemProgress:

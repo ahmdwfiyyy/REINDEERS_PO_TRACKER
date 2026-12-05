@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { api, errorText, sendJson } from "../api/client";
-import { fmtDate, fmtDateTime, qty } from "../api/format";
+import { fmtDate, fmtDateTime, qty, sameName } from "../api/format";
 import type { PODetail, POItem } from "../api/types";
 import type { Discrepancy, Shipment } from "../api/types";
-import { UploadButton } from "../components/Attachments";
+import { FileList, UploadButton } from "../components/Attachments";
 import { AcknowledgeModal, DispatchModal, ReportProblemModal, ResolveModal } from "../components/PoActions";
 import ShipmentCard from "../components/ShipmentCard";
 import { Flags, POStatusBadge, statusLabel } from "../components/StatusBadge";
@@ -249,6 +249,18 @@ export default function PoDetailPage() {
         {po.notes && (
           <div className="mt-5 whitespace-pre-line rounded-md border border-line bg-canvas/50 px-4 py-3 text-sm text-slate-700">{po.notes}</div>
         )}
+        {(po.attachments.length > 0 || isPurchasing) && (
+          // Files attached to the PO itself (e.g. the signed PO or a drawing): Purchasing uploads, everyone who sees the PO can download
+          <div className="mt-5 border-t border-line-soft pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-bold text-ink">PO documents</p>
+              {isPurchasing && <UploadButton entityType="po" entityId={po.id} label="Attach file" onUploaded={load} />}
+            </div>
+            <div className="mt-2">
+              {po.attachments.length ? <FileList files={po.attachments} /> : <p className="text-sm text-slate-500">No files attached to this PO.</p>}
+            </div>
+          </div>
+        )}
       </Card>
 
       <Card title="Line items" description="Accepted quantities count toward the PO. Damaged or short quantities stay outstanding." bodyClassName="p-0">
@@ -268,7 +280,7 @@ export default function PoDetailPage() {
             </thead>
             <tbody>
               {po.items.map((item) => {
-                const nameDiffers = item.vendor_confirmed_name !== null && item.vendor_confirmed_name !== item.item_name;
+                const nameDiffers = item.vendor_confirmed_name !== null && !sameName(item.vendor_confirmed_name, item.item_name);
                 const qtyDiffers = item.vendor_confirmed_qty !== null && item.vendor_confirmed_qty !== item.quantity_ordered;
                 return (
                   <tr key={item.id} className="border-t border-line-soft">

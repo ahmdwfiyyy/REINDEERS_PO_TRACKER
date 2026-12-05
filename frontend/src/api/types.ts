@@ -170,6 +170,7 @@ export type PODetail = {
   can_ship: boolean;
   items: POItem[];
   shipments: Shipment[];
+  attachments: Attachment[];
   history: HistoryEntry[];
 };
 

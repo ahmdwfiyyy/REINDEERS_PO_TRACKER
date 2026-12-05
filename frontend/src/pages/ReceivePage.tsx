@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, errorText, sendJson, uploadFiles } from "../api/client";
-import { fmtDate, qty } from "../api/format";
+import { fmtDate, normName as norm, qty } from "../api/format";
 import type { DiscrepancyType, Shipment, ShipmentItem } from "../api/types";
 import { FileList, FilePicker } from "../components/Attachments";
 import { DISCREPANCY_TYPES } from "../components/StatusBadge";
@@ -28,7 +28,6 @@ import {
 type Line = { name: string; received: string; accepted: string; acceptedTouched: boolean };
 type Problem = { po_item_id: number | null; type: DiscrepancyType; message: string };
 
-const norm = (s: string | null | undefined) => (s ?? "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 
 /** Same rules as the backend (services/shipments.py find_mismatches), so problems show while typing. */
 function problemsFor(item: ShipmentItem, line: Line): Problem[] {
@@ -140,10 +139,14 @@ export default function ReceivePage() {
         notes: notes.trim() || null,
         discrepancies,
       });
-      const errors = [
-        ...(result.receipt && deliveryPhotos.length ? await uploadFiles("receipt", result.receipt.id, deliveryPhotos) : []),
-        ...(result.discrepancies.length && problemPhotos.length ? await uploadFiles("discrepancy", result.discrepancies[0].id, problemPhotos) : []),
-      ];
+      const errors = result.receipt && deliveryPhotos.length ? await uploadFiles("receipt", result.receipt.id, deliveryPhotos) : [];
+      // The problem note and photos are shared by every problem found on this receipt, so each discrepancy gets
+      // its own copy of the photos (whoever resolves one of them sees the evidence). A failure is reported once.
+      if (problemPhotos.length) {
+        for (const d of result.discrepancies) {
+          for (const e of await uploadFiles("discrepancy", d.id, problemPhotos)) if (!errors.includes(e)) errors.push(e);
+        }
+      }
       const text = discrepancies.length
         ? `${shipment.shipment_no} received with a discrepancy. Purchasing has been alerted.`
         : `${shipment.shipment_no} received and marked delivered.`;

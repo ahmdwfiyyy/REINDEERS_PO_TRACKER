@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from app.models import POStatus
 from app.schemas.common import OptText, QtyIn, QtyOut, VendorRef
-from app.schemas.shipments import ShipmentDetail
+from app.schemas.shipments import AttachmentOut, ShipmentDetail
 
 
 # --------------------------------------------------------------------------- input
@@ -102,4 +102,5 @@ class PODetail(BaseModel):
     can_ship: bool  # vendor may dispatch: acknowledged, open, and something left to ship
     items: list[POItemOut]
     shipments: list[ShipmentDetail]
+    attachments: list[AttachmentOut]  # files attached to the PO itself (e.g. the PO document)
     history: list[HistoryOut]
