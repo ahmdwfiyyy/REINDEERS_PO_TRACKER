@@ -1,0 +1,10 @@
+# Not needed by the running API on Vercel
+tests/
+uploads/
+docker/
+Dockerfile
+requirements-dev.txt
+.venv/
+.pytest_cache/
+__pycache__/
+*.db

@@ -15,6 +15,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -202,6 +203,17 @@ class Attachment(Base):
     size: Mapped[int] = mapped_column(Integer)
     uploaded_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     uploaded_at: Mapped[datetime] = _ts()
+
+
+class StoredFile(Base):
+    """File contents, when STORAGE=database (Vercel). Kept apart from `attachments` so listing files
+    never loads their bytes. Keyed by the same generated name as `Attachment.stored_path`."""
+
+    __tablename__ = "stored_files"
+
+    name: Mapped[str] = mapped_column(String(64), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = _ts()
 
 
 class StatusHistory(Base):

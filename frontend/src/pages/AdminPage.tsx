@@ -329,10 +329,17 @@ export default function AdminPage() {
                   <td className={td}>{u.is_active ? <Badge tone="green">Active</Badge> : <Badge>Deactivated</Badge>}</td>
                   <td className={`${td} whitespace-nowrap text-slate-600`}>{fmtDate(u.created_at)}</td>
                   <td className={`${td} text-right`}>
-                    <button type="button" className={smallBtn} onClick={() => setDialog({ kind: "editUser", user: u })}>
-                      <EditIcon className="h-3.5 w-3.5" />
-                      Edit
-                    </button>
+                    {u.is_demo ? (
+                      // Shared demo login: the backend refuses changes, so don't offer them
+                      <span className="text-xs text-slate-500" title="Everyone signs in with this account, so it can't be changed">
+                        Demo account
+                      </span>
+                    ) : (
+                      <button type="button" className={smallBtn} onClick={() => setDialog({ kind: "editUser", user: u })}>
+                        <EditIcon className="h-3.5 w-3.5" />
+                        Edit
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

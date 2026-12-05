@@ -11,6 +11,13 @@ export type User = {
   vendor_name: string | null;
   is_active: boolean;
   created_at: string;
+  is_demo: boolean; // shared demo login (demo mode): its password, name and status can't be changed
+};
+
+/** Public settings from /api/config, available before signing in. */
+export type AppConfig = {
+  max_upload_mb: number;
+  demo: { password: string; resets: string; accounts: { email: string; name: string; label: string }[] } | null;
 };
 
 export type Vendor = {

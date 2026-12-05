@@ -12,7 +12,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import get_settings, today
-from app.routers import attachments, auth, dashboard, discrepancies, notifications, pos, shipments, users, vendors
+from app.routers import attachments, auth, cron, dashboard, discrepancies, notifications, pos, shipments, users, vendors
+from app.services.demo import DEMO_ACCOUNTS
 from app.services.errors import ServiceError
 from app.services.overdue import run_overdue_check
 
@@ -52,7 +53,7 @@ def service_error(_: Request, exc: ServiceError):
 
 
 api = APIRouter(prefix="/api")
-for module in (auth, vendors, users, pos, shipments, attachments, discrepancies, notifications, dashboard):
+for module in (auth, vendors, users, pos, shipments, attachments, discrepancies, notifications, dashboard, cron):
     api.include_router(module.router)
 
 
@@ -63,8 +64,17 @@ def health():
 
 @api.get("/config", tags=["health"])
 def public_config():
-    """Settings the frontend needs before it talks to anything else (no login required: nothing secret here)."""
-    return {"max_upload_mb": get_settings().max_upload_mb}
+    """Settings the frontend needs before anyone signs in. No login required, so nothing secret here:
+    the demo password is only included when DEMO_MODE is on, where it is meant to be public."""
+    settings = get_settings()
+    demo = None
+    if settings.demo_mode:
+        demo = {
+            "password": settings.seed_password,
+            "resets": "every night around 03:00 Malaysia time",
+            "accounts": [{"email": a.email, "name": a.name, "label": a.label} for a in DEMO_ACCOUNTS],
+        }
+    return {"max_upload_mb": settings.max_upload_mb, "demo": demo}
 
 
 app.include_router(api)

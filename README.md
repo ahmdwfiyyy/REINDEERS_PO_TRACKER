@@ -64,6 +64,73 @@ docker compose cp backend:/app/alembic/versions ./backend/alembic
 cd frontend && npm install && npm run dev     # http://localhost:5173
 ```
 
+## Deploy to Vercel + Neon (free portfolio demo)
+
+Two Vercel projects from this one repo, sharing a Neon database:
+
+```
+browser ──► frontend project (root: frontend/)  ── /api/* rewrite ──►  backend project (root: backend/, FastAPI)
+                                                                              │
+                                                                     Neon Postgres (Singapore)
+```
+
+The browser only ever talks to the frontend's address, so there's no CORS to set up. On Vercel the backend
+switches automatically (it sees `VERCEL=1`):
+- uploaded files are stored in Postgres, because Vercel's disk isn't kept
+- uploads are capped at 4 MB, under Vercel's 4.5 MB request limit
+- the background overdue loop is off; a daily cron job does that work instead (`backend/vercel.json`, 19:00 UTC = 03:00 MYT)
+
+With `DEMO_MODE=true`:
+- the login page lists the demo accounts
+- those accounts can't be renamed, deactivated or have their password changed
+- the daily job wipes and reseeds all data
+
+### 1. Database (Neon)
+1. Create a project at neon.com in the region **AWS Asia Pacific (Singapore)**.
+2. Under **Connect**, copy two connection strings:
+   - **Pooled** (its host contains `-pooler`): this one goes to Vercel.
+   - **Direct** (the same string without `-pooler`): this one is for migrations.
+3. From this folder, create the tables and the demo data. This runs through your local Docker image, with the
+   same `.env` as local development:
+   ```bash
+   docker compose run --rm -e DATABASE_URL="<direct connection string>" backend alembic upgrade head
+   docker compose run --rm -e DATABASE_URL="<direct connection string>" backend python seed.py
+   ```
+   Re-run the `alembic upgrade head` line whenever a new migration is added.
+
+### 2. Backend project (Vercel)
+1. Go to vercel.com → **Add New → Project**, and import this GitHub repo.
+2. Set **Root Directory** to `backend`. Vercel detects FastAPI.
+3. Name the project **`reindeers-po-api`**. If that name is taken, see step 3.3.
+4. Add these environment variables:
+
+   | Name | Value |
+   |---|---|
+   | `SECRET_KEY` | a new random string: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+   | `DATABASE_URL` | Neon's **pooled** connection string (the `postgresql://` form is fine) |
+   | `DEMO_MODE` | `true` |
+   | `CRON_SECRET` | another random string. Vercel sends it with each cron call; anyone without it is refused |
+   | `APP_URL` | the frontend's address, e.g. `https://reindeers-po.vercel.app` (used in email links) |
+   | `SEED_PASSWORD` | optional; must match what `seed.py` used (default `Password123!`) |
+
+5. Deploy, then open `https://reindeers-po-api.vercel.app/api/health`. It should say `{"status":"ok"}`.
+
+### 3. Frontend project (Vercel)
+1. **Add New → Project** again, and import the same repo.
+2. Set **Root Directory** to `frontend`. Vercel detects Vite.
+3. If the backend ended up with a different address than `reindeers-po-api.vercel.app`, put the real one in
+   `frontend/vercel.json`, then commit and push.
+4. Deploy, open the site, and sign in with one of the demo accounts.
+
+### 4. Check the nightly reset
+In the backend project, go to **Settings → Cron Jobs** and press **Run** on `/api/cron/daily` once. Any POs you
+created should be gone, replaced by the six demo POs. On the free plan the job runs once a day, at some point
+within the 03:00 hour.
+
+### Updating
+Pushing to the branch each Vercel project deploys from (by default `main`) redeploys both projects. If the push
+added a migration, run step 1.3's `alembic upgrade head` line against Neon.
+
 ## Project layout
 
 ```
@@ -72,10 +139,11 @@ backend/
     core/       config, security (hashing, JWT, login lockout), deps (current user, role checks)
     models/     SQLAlchemy tables and status enums
     schemas/    Pydantic request/response models
-    routers/    auth, vendors, users, pos, shipments, attachments, discrepancies, notifications, dashboard (all under /api)
+    routers/    auth, vendors, users, pos, shipments, attachments, discrepancies, notifications, dashboard, cron (all under /api)
     services/   status (derived PO status rules), access (who sees which PO), po (create_po, edit, cancel, search),
                 shipments (acknowledge, dispatch, receive, discrepancies), discrepancies (list, resolve),
-                overdue (alerts), dashboard, notify + email (mocked), storage + attachments (uploads)
+                overdue (alerts), dashboard, notify + email (mocked), storage + attachments (uploads),
+                demo (demo data, nightly reset, protected demo logins)
   alembic/      migrations
   tests/
   seed.py

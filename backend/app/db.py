@@ -4,8 +4,9 @@ from datetime import datetime, timezone
 
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
-from app.core.config import get_settings
+from app.core.config import ON_VERCEL, get_settings
 
 # Predictable constraint names so Alembic migrations stay stable
 NAMING = {
@@ -25,7 +26,14 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+# On Vercel each function instance is short-lived, so holding a pool of open connections only uses up
+# the database's connection limit; connect per request instead (through Neon's pooled URL, which is
+# what keeps that cheap)
+engine = (
+    create_engine(get_settings().database_url, poolclass=NullPool)
+    if ON_VERCEL
+    else create_engine(get_settings().database_url, pool_pre_ping=True)
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

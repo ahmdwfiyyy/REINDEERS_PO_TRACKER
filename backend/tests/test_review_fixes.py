@@ -43,7 +43,7 @@ def test_public_config_reports_the_upload_limit(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "max_upload_mb", 25)
     res = client.get("/api/config")
     assert res.status_code == 200
-    assert res.json() == {"max_upload_mb": 25}
+    assert res.json()["max_upload_mb"] == 25
 
 
 # --------------------------------------------------------------------------- B: Receiving notifications

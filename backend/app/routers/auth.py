@@ -12,6 +12,7 @@ from app.core.security import (
 )
 from app.models import User
 from app.schemas.users import ChangePasswordRequest, LoginRequest, LoginResponse, UserOut
+from app.services.demo import is_demo_account
 from app.services.users import check_password_rules
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 def to_user_out(user: User) -> UserOut:
     out = UserOut.model_validate(user)
     out.vendor_name = user.vendor.name if user.vendor else None
+    out.is_demo = is_demo_account(user)
     return out
 
 
@@ -45,6 +47,12 @@ def me(user: CurrentUser):
 
 @router.post("/change-password", status_code=204)
 def change_password(body: ChangePasswordRequest, user: CurrentUser, db: DB):
+    if is_demo_account(user):
+        raise HTTPException(
+            status_code=403,
+            detail="Demo accounts are shared, so their password can't be changed. "
+            "To try this, create your own account on the Vendors & users page and sign in with it.",
+        )
     if not verify_password(body.current_password, user.password_hash):
         raise HTTPException(status_code=400, detail="Your current password is not correct")
     check_password_rules(body.new_password)

@@ -30,6 +30,8 @@ services:
       - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-10}
       - UPLOAD_DIR=/app/uploads
       - OVERDUE_CHECK_MINUTES=${OVERDUE_CHECK_MINUTES:-60}
+      # Public demo behaviour (demo logins on the login page, protected demo accounts); off by default
+      - DEMO_MODE=${DEMO_MODE:-false}
     volumes:
       # DOs, invoices and photos survive restarts
       - uploads:/app/uploads

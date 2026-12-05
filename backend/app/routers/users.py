@@ -8,6 +8,7 @@ from app.core.security import hash_password
 from app.models import Role, User
 from app.routers.auth import to_user_out
 from app.schemas.users import UserCreate, UserOut, UserUpdate
+from app.services.demo import is_demo_account
 from app.services.users import check_password_rules, create_user
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -37,6 +38,9 @@ def update_user(user_id: int, body: UserUpdate, db: DB, me: PurchasingUser):
     user = db.get(User, user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
+    if is_demo_account(user):
+        # Everyone signs in with these, so nobody may rename, deactivate or reset them
+        raise HTTPException(status_code=403, detail="Demo accounts are shared and can't be changed. Try it on an account you create.")
     if body.is_active is False and user.id == me.id:
         raise HTTPException(status_code=400, detail="You cannot deactivate your own account")
     if body.name is not None:
